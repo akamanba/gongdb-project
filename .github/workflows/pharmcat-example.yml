@@ -1,0 +1,63 @@
+name: PharmCAT example
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/pharmcat-example.yml
+
+permissions:
+  contents: read
+
+jobs:
+  pharmcat:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Download the official PharmCAT 3.4.0 example VCF
+        run: |
+          mkdir -p data
+          curl --fail --location --silent --show-error --retry 3 \
+            'https://raw.githubusercontent.com/PharmGKB/PharmCAT/41f21b71886b961b24a00344ef2dad2387aaa0c9/docs/examples/pharmcat.example.vcf' \
+            --output data/pharmcat.example.vcf
+          test "$(git hash-object data/pharmcat.example.vcf)" = "1f574fae9d832dd461d11df8bc9450f360164371"
+
+      - name: Run PharmCAT in Docker
+        run: |
+          docker run --rm \
+            --volume "$PWD/data:/pharmcat/data" \
+            pgkb/pharmcat:3.4.0 \
+            pharmcat_pipeline -reporterJson -cp 1 data/pharmcat.example.vcf
+
+      - name: Verify the generated report
+        shell: python
+        run: |
+          import json
+          import os
+          from pathlib import Path
+
+          reports = list(Path("data").rglob("*.report.json"))
+          if len(reports) != 1:
+              raise SystemExit(f"Expected one report, found {len(reports)}.")
+          report = json.loads(reports[0].read_text(encoding="utf-8"))
+          version = report["pharmcatVersion"]
+          if version.lstrip("v") != "3.4.0":
+              raise SystemExit(f"Unexpected PharmCAT version: {version}")
+          genes, sources = report["genes"], report["drugs"]
+          if not isinstance(genes, dict) or not genes or not isinstance(sources, dict) or not sources:
+              raise SystemExit("Missing gene or drug results.")
+          drugs = {name for entries in sources.values() for name in entries}
+          if not drugs:
+              raise SystemExit("No drugs in report.")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+              print(f"PharmCAT {version} · {len(drugs)}개 약물 · {len(sources)}개 출처", file=summary)
+              print(f"결과 파일: `{reports[0].name}`", file=summary)
+
+      - name: Upload the example report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pharmcat-example-report
+          path: data/**/*.report.json
+          if-no-files-found: error
+          retention-days: 7

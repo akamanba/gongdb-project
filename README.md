@@ -16,6 +16,12 @@ PharmCAT `report.json`의 개인별 유전형·표현형과 약물 권고를 RxC
 
 각자 역할 브랜치에 push하고 `main`으로 Pull Request를 엽니다.
 
+## GitHub에서 공개 VCF로 PharmCAT 실행
+
+팀원은 [PharmCAT example 워크플로](https://github.com/akamanba/gongdb-project/actions/workflows/pharmcat-example.yml)에서 **Run workflow**를 누르고 `main`을 선택해 실행할 수 있습니다. GitHub의 임시 Linux 서버가 공식 PharmCAT 3.4.0 Docker 이미지로 공개 예제 VCF를 분석합니다. 개인 PC에 Docker를 설치하거나 국내 제품 API 키를 준비할 필요가 없습니다.
+
+실행이 끝나면 해당 실행 페이지의 **Artifacts → pharmcat-example-report**에서 ZIP을 받습니다. 압축을 풀면 `*.report.json`이 들어 있습니다. 결과 다운로드 기간은 7일입니다. 질환별 국내 약물 보고서를 만들 때 이 JSON을 아래 `main.py --report` 입력으로 사용합니다.
+
 ## 모듈 구현 후 실행 순서
 
 1. C의 수집 환경에 공공데이터포털에서 활용 승인된 키를 `HIRA_SERVICE_KEY`, `MFDS_SERVICE_KEY`로 설정합니다. 국내 의약품 원자료는 프로그램이 API로 가져옵니다.
