@@ -6,13 +6,25 @@
 |---|---|---|---|
 | `A 시작해` | PharmCAT 읽기, 약물 목록, 질환별 출력 통합 | `feature/pharmcat-report` | `pharmcat_reader.py`, `main.py`, `data/drug_catalog.csv`, `tests/test_a_*.py` |
 | `B 시작해` | RxNorm·RxClass 약물–질환 매핑 | `feature/rxclass-diseases` | `rxclass_mapping.py`, `data/drug_diseases.csv`, `tests/test_b_*.py` |
-| `C 시작해` | 심평원 성분–국내 제품 매핑 | `feature/hira-products` | `hira_mapping.py`, `data/drug_products_kr.csv`, `tests/test_c_*.py` |
+| `C 시작해` | 국내 의약품 OpenAPI로 성분–제품 매핑 | `feature/hira-products` | `hira_mapping.py`, `data/drug_products_kr.csv`, `tests/test_c_*.py` |
 
 ## 사용자가 받는 결과
 
-사용자는 PharmCAT의 개인별 `*.report.json`을 입력하고 질환별로 묶인 약물 보고서를 받는다. `genes`에서 개인의 유전형과 표현형을, `drugs`에서 출처별 권고를 읽는다. RxClass는 왜 그 약이 해당 질환 목록에 들어갔는지 설명하고, 심평원 사전은 국내의 성분명과 제품명을 제공한다. 질환을 선택해도 약물유전체 권고에는 원래의 환자군·시술 조건이 붙는다.
+사용자는 PharmCAT의 개인별 `*.report.json`을 입력하고 질환별로 묶인 약물 보고서를 받는다. `genes`에서 개인의 유전형과 표현형을, `drugs`에서 출처별 권고를 읽는다. RxClass는 왜 그 약이 해당 질환 목록에 들어갔는지 설명하고, 심평원·식약처 OpenAPI는 국내 성분명과 제품 정보를 제공한다. 질환을 선택해도 약물유전체 권고에는 원래의 환자군·시술 조건이 붙는다.
 
 **한 질환 → 약물별 한 항목 → 국내 제품 목록과 개인별 권고 목록** 순으로 출력한다. 같은 성분의 국내 제품이 세 개여도 권고는 성분 아래에 한 번만 표시한다. B·C의 표는 미리 생성하고, 개인 보고서를 읽을 때는 로컬 표를 사용한다.
+
+## API로 수집하고 매핑 표로 공유하기
+
+지원 약물 목록과 질환·제품 매핑에 필요한 외부 자료는 공식 API로 자동 수집한다. 사용자가 원자료 CSV를 찾아 내려받는 준비 단계 없이 실행되게 한다. 세 CSV는 프로그램이 생성하는 모듈 간 교환 파일이다. 개인 보고서를 열 때마다 동일한 197개 항목을 다시 조회할 필요는 없다.
+
+| 역할 | API를 호출하는 시점 | 실행 결과 |
+|---|---|---|
+| A | 목록 생성·갱신 시 GitHub Contents API에서 PharmCAT 버전 고정 약물표 조회 | `data/drug_catalog.csv`. 개인의 유전형과 권고는 입력 `report.json`에서 읽는다. |
+| B | 질환 표 생성·갱신 시 RxNorm으로 성분 확인 후 RxClass 조회 | `data/drug_diseases.csv` |
+| C | 제품 표 생성·갱신 시 심평원·식약처 OpenAPI 조회 | `data/drug_products_kr.csv` |
+
+각 수집기는 페이지가 있는 API에서 마지막 페이지까지 읽고 HTTP 상태와 응답 본문의 오류 코드를 확인한다. 타임아웃·429·일시적 서버 오류는 제한적으로 재시도한다. 조회 중단과 정상 응답 0건을 구별한다. 검증한 결과를 저장한 뒤 기존 표를 교체한다. 장애 시 이전 성공본을 쓰면 출처·마지막 성공일·이번 실패를 표시하고, 성공본이 없으면 실패를 알린다. 예시 응답은 오프라인 테스트에 사용한다.
 
 ## 세 역할이 공유하는 데이터
 
@@ -38,22 +50,25 @@ codeine,codeine
 
 ## A 시작해 — 개인 보고서와 출력
 
-1. 공식 약물표에서 목록을 생성하고 키가 197개로 고유한지 확인한다. `pharmcat_reader.py`에서 실제 공개 JSON의 `genes[유전자]`와 `drugs[출처][약물]`를 읽는다. 유전형 표기와 표현형 목록은 `sourceDiplotypes[].label`과 `sourceDiplotypes[].phenotypes` 등 실제 레코드에서 읽고, 해당 권고의 유전자 연결은 annotation의 `genotypes`를 따른다. 여러 유전자 또는 여러 가능한 결과를 보존한다.
-2. `guidelines[].annotations[]`의 `drugRecommendation`, `classification`, `population`, `alternateDrugAvailable` 및 원래 출처·근거 링크를 보존한다. 대체약 이름은 원문에 명시된 경우만 표시한다. 보고서의 `pharmcatVersion`과 `dataVersion`을 결과에 기록한다. 빈 annotations, 명시적인 `No recommendation`, 실제 처방 권고를 구별한다. 비어 있는 값은 미상으로 두고 `false`와 구분한다.
+1. `python pharmcat_reader.py --build-catalog --out-dir data`로 목록을 생성한다. [GitHub Contents API의 v3.4.0 약물표](https://api.github.com/repos/PharmGKB/PharmCAT/contents/docs/Genes-Drugs.md?ref=v3.4.0)를 조회해 `## Drugs` 표를 읽고 키가 197개로 고유한지 확인한다. `pharmcat_reader.py`에서 실제 공개 JSON의 `genes[유전자]`와 `drugs[출처][약물]`를 읽는다. 유전형 표기와 표현형 목록은 `sourceDiplotypes[].label`과 `sourceDiplotypes[].phenotypes` 등 실제 레코드에서 읽고, 해당 권고의 유전자 연결은 annotation의 `genotypes`를 따른다. 여러 유전자 또는 여러 가능한 결과를 보존한다.
+2. `guidelines[].annotations[]`의 `drugRecommendation`, `classification`, `population`, `alternateDrugAvailable` 및 원래 출처·근거 링크를 보존한다. 대체약 이름은 원문에 명시된 경우만 표시한다. `lookupKey`나 권고문이 비어도 약물의 `messages`에 지침 참조 안내가 있으면 링크와 함께 보존한다. 보고서의 `pharmcatVersion`과 `dataVersion`을 결과에 기록한다. 빈 annotations, 명시적인 `No recommendation`, 실제 처방 권고를 구별한다. 비어 있는 값은 미상으로 두고 `false`와 구분한다.
 3. `main.py`에서 두 매핑 표를 `drug_key`로 각각 묶은 뒤 개인 결과와 연결한다. 질환 관계가 없는 보고서 약물에는 ‘질환 미매핑’과 이유를, 국내 제품을 못 찾으면 ‘국내 제품 매핑 없음’과 이유를 표시한다. 입력 표 자체가 없으면 어떤 표가 필요한지 안내한다.
 4. 통합 실행 형식은 `python main.py --report sample.report.json --data-dir data`로 통일한다. 테스트에서는 임시 폴더에 작은 B·C 데이터 표를 작성해 아래 예시를 검증한다. B·C의 브랜치가 합쳐지기 전에도 자신의 PR을 열 수 있다.
 
 ## B 시작해 — RxClass 질환
 
 1. `rxclass_mapping.py`가 공통 약물 목록을 읽고 영문명으로 RxNorm 성분 RxCUI를 확인하게 한다. 복합제와 단일제의 성분 구성을 구별하고 여러 후보 중 정확한 개념을 결정할 수 없으면 `ambiguous`로 기록한다.
-2. RxClass `class/byRxcui.json`에서 `relaSource=MEDRT`로 조회한다. `classType=DISEASE`이며 `rela`가 `may_treat` 또는 `may_prevent`인 결과를 사용한다. `classId`와 `className`을 보존하고 두 관계를 구별한다. 해당 관계는 ‘RxClass 관련 질환’으로 표시한다. [RxNorm 이름 조회](https://lhncbc.nlm.nih.gov/RxNav/APIs/api-RxNorm.findRxcuiByString.html) · [RxClass 관계 조회](https://lhncbc.nlm.nih.gov/RxNav/APIs/api-RxClass.getClassByRxNormDrugId.html)
+2. RxClass `class/byRxcui.json`에서 요청 파라미터 `relaSource=MEDRT`, `relas=may_treat may_prevent`를 URL 인코딩해 전송한다. 요청 키는 복수형 `relas`, 응답 키는 단수형 `rela`다. `classType=DISEASE`이며 `rela`가 `may_treat` 또는 `may_prevent`인 결과를 사용한다. `classId`와 `className`을 보존하고 `(drug_key, disease_id, relation)` 기준으로 중복을 제거한다. 해당 관계는 ‘RxClass 관련 질환’으로 표시한다. [RxNorm 이름 조회](https://lhncbc.nlm.nih.gov/RxNav/APIs/api-RxNorm.findRxcuiByString.html) · [RxClass 관계 조회](https://lhncbc.nlm.nih.gov/RxNav/APIs/api-RxClass.getClassByRxNormDrugId.html)
 3. `python rxclass_mapping.py --catalog data/drug_catalog.csv --out-dir data`로 결과를 다시 생성할 수 있게 한다. 정상 조회, 관계 0개, 통신 실패를 오프라인 응답 예시로 각각 확인한다. 실제 조회한 목록에는 조회일과 상태별 약물 수를 PR에 함께 기록한다.
 
-## C 시작해 — 심평원 국내 제품
+## C 시작해 — 국내 제품 OpenAPI
 
-1. 심평원 약가마스터 중 아래 두 원자료의 실제 헤더와 기준일을 확인한다. 의약품주성분의 `일반명코드`와 의약품표준코드의 `일반명코드(성분명코드)`를 연결한다. `product_code`에는 `제품코드(개정후)`, `product_name_ko`에는 `한글상품명`을 사용한다. 선행 0을 포함한 코드를 문자열로 다룬다. [의약품주성분](https://www.data.go.kr/data/15067461/fileData.do) · [의약품표준코드](https://www.data.go.kr/data/15067462/fileData.do)
-2. 성분·염·복합제 구성을 확인해 PharmCAT 항목과 연결한다. 근거 있는 별칭은 출처와 함께 관리한다. `ingredient_ko`는 확인된 한글 성분명을 입력하고 자료에서 확인되지 않으면 빈칸으로 둔다. 제품명에서 성분명을 추정하지 않는다. 같은 제품코드의 여러 포장 행은 묶고 다른 함량·제형의 제품코드는 유지한다. 누적 약가마스터의 매칭 결과에는 자료 기준일을 명시하고, 현재 급여 여부를 표시하려면 해당 기준일의 급여목록에서 별도로 확인한다.
-3. `python hira_mapping.py --catalog data/drug_catalog.csv --ingredients ingredients.csv --products products.csv --out-dir data`로 재생성할 수 있게 한다. 두 입력 경로는 내려받은 원자료로 바꿀 수 있어야 한다. 오프라인 예제로 일대다 제품, 중복 포장, 미매칭·모호한 성분을 확인한다. PR에 사용한 원자료 기준일, 상태별 약물 수와 한글 성분명 누락 수를 기록한다.
+실행 명령은 `python hira_mapping.py --catalog data/drug_catalog.csv --out-dir data`다. 공통 약물 목록과 API 인증키만 있으면 국내 원자료 수집부터 결과 CSV 저장까지 수행한다.
+
+1. **심평원에서 성분과 제품코드를 연결한다.** 의약품성분약효정보조회서비스에서 일반명(`gnlNm`) 또는 일반명코드(`gnlNmCd`)로 성분을 확인한다. 약가기준정보조회서비스의 약가목록조회는 제품코드(`mdsCd`)·품목명(`itmNm`) 등 문서화된 조건을 지원한다. 성분코드로 역검색해야 하는 경우 약가목록을 페이지 단위로 받아 응답의 일반명코드로 색인을 만든 뒤 재사용한다. `product_code`에는 심평원의 제품코드, `product_name_ko`에는 해당 품목명을 넣는다. [성분약효정보 API](https://www.data.go.kr/data/15021027/openapi.do) · [약가기준정보 API](https://www.data.go.kr/data/15054445/openapi.do)
+2. **식약처 허가정보로 명칭과 성분 구성을 대조한다.** 제품 허가 목록·상세·주성분 상세 기능을 사용한다. 보험코드(EDI)나 품목기준코드가 확인되면 해당 조회 기능에서 지원하는 코드로 품목을 특정하고, 실제 응답에서 한글 성분명과 염·복합제 구성을 확인한다. `ingredient_ko`에는 확인된 이름만 넣는다. 심평원 제품코드, 식약처 품목기준코드, 포장 표준코드는 각각 원래 의미를 유지한다. DUR 금기·주의 목록은 전체 국내 제품 사전의 대체 자료로 사용하지 않는다. [의약품 제품 허가정보 API](https://www.data.go.kr/data/15095677/openapi.do)
+3. PharmCAT과 유효성분 구성이 일치하는 품목을 연결한다. 확인된 염·동의어는 근거를 남긴다. 같은 제품코드의 여러 포장은 한 건으로 묶고 서로 다른 제품코드는 보존한다. `no_match`는 사용한 자료 범위에서 연결을 찾지 못했다는 의미다. 인증 실패·서비스 장애·불완전한 페이지 수집은 `error`로 취급한다.
+4. 각 서비스 활용 신청을 마친 공공데이터포털 키를 환경변수 `HIRA_SERVICE_KEY`, `MFDS_SERVICE_KEY`로 읽는다. 같은 키로 두 서비스가 승인되었으면 두 변수에 같은 값을 지정할 수 있다. 호출 URL·로그·커밋에는 키 값을 남기지 않는다. PR에는 조회한 서비스, 조회일, 상태별 약물 수, 한글 성분명 누락 수, 실제 조회와 테스트 응답의 검증 범위를 기록한다.
 
 ## 세 역할의 공통 합격 예시
 
@@ -81,5 +96,5 @@ D1 (치료)
 ## GitHub 작업 방식
 
 - 최신 `origin/main`에서 역할 브랜치를 만들거나 기존 역할 브랜치를 이어 쓴다. 담당 파일과 그 역할의 테스트를 같은 브랜치에 커밋한다. 기본 브랜치를 대상으로 PR을 열고 기존 PR이 있으면 갱신한다.
-- 팀원이 역할별로 바로 확인할 수 있도록 `python -m unittest discover -s tests -p "test_a_*.py"` 형식을 쓴다. B·C는 각각 `test_b_*.py`, `test_c_*.py`다. PR에는 실행한 명령, 예제 키 하나의 결과, 미확인 데이터가 있으면 그 범위를 남긴다. API나 원본 다운로드에 접근할 수 없는 환경에서도 오프라인 예제로 코드를 검증하고, 실제 조회가 필요한 항목을 구체적으로 기록한다.
-- 공통 헤더·키·출력의 의미를 변경할 때는 이 문서에 변경안과 영향을 먼저 기록해 세 역할이 같은 규칙을 사용하게 한다. 세 PR을 합친 뒤에는 전체 테스트와 공개 report.json 한 건으로 통합 출력을 확인한다.
+- 팀원이 역할별로 바로 확인할 수 있도록 `python -m unittest discover -s tests -p "test_a_*.py"` 형식을 쓴다. B·C는 각각 `test_b_*.py`, `test_c_*.py`다. PR에는 실행한 명령, 예제 키 하나의 결과, 미확인 데이터가 있으면 그 범위를 남긴다. 네트워크 또는 API 인증키를 사용할 수 없는 환경에서도 오프라인 예제로 코드를 검증하고, 실제 조회가 필요한 항목을 구체적으로 기록한다.
+- 공통 헤더·키·출력의 의미를 변경할 때는 이 문서에 변경안과 영향을 먼저 기록해 세 역할이 같은 규칙을 사용하게 한다. 세 PR을 합친 뒤 A가 전체 테스트를 실행하고, 실제 API로 생성한 B·C 표와 공개 report.json 한 건으로 통합 출력을 확인한다.
