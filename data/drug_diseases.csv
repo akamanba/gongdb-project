@@ -1,0 +1,739 @@
+drug_key,rxcui,disease_id,disease_name,relation,status
+"ascorbic acid (vitamin c), combinations",,,,,no_match
+"ascorbic acid (vitamin c), plain",,,,,no_match
+abacavir,190521,D000163,Acquired Immunodeficiency Syndrome,may_treat,matched
+abrocitinib,2591476,D003876,"Dermatitis, Atopic",may_treat,matched
+acenocoumarol,154,,,,no_relation
+acetaminophen / caffeine / dihydrocodeine,689569,D001049,Apnea,may_treat,matched
+acetaminophen / caffeine / dihydrocodeine,689569,D003371,Cough,may_treat,matched
+acetaminophen / caffeine / dihydrocodeine,689569,D005221,Fatigue,may_treat,matched
+acetaminophen / caffeine / dihydrocodeine,689569,D005334,Fever,may_prevent,matched
+acetaminophen / caffeine / dihydrocodeine,689569,D005334,Fever,may_treat,matched
+acetaminophen / caffeine / dihydrocodeine,689569,D010146,Pain,may_prevent,matched
+acetaminophen / caffeine / dihydrocodeine,689569,D010146,Pain,may_treat,matched
+allopurinol,519,D002137,Calculi,may_prevent,matched
+allopurinol,519,D006073,Gout,may_prevent,matched
+allopurinol,519,D006073,Gout,may_treat,matched
+allopurinol,519,D015275,Tumor Lysis Syndrome,may_prevent,matched
+amifampridine,2106338,D015624,Lambert-Eaton Myasthenic Syndrome,may_treat,matched
+amifampridine phosphate,2106337,D015624,Lambert-Eaton Myasthenic Syndrome,may_treat,matched
+amikacin,641,D000151,Acinetobacter Infections,may_treat,matched
+amikacin,641,D001850,"Bone Diseases, Infectious",may_treat,matched
+amikacin,641,D002056,Burns,may_treat,matched
+amikacin,641,D002494,Central Nervous System Infections,may_treat,matched
+amikacin,641,D004696,Endocarditis,may_treat,matched
+amikacin,641,D004927,Escherichia coli Infections,may_treat,matched
+amikacin,641,D007710,Klebsiella Infections,may_treat,matched
+amikacin,641,D009164,Mycobacterium Infections,may_treat,matched
+amikacin,641,D011512,Proteus Infections,may_treat,matched
+amikacin,641,D011552,Pseudomonas Infections,may_treat,matched
+amikacin,641,D012141,Respiratory Tract Infections,may_treat,matched
+amikacin,641,D012874,"Skin Diseases, Infectious",may_treat,matched
+amikacin,641,D013203,Staphylococcal Infections,may_treat,matched
+amikacin,641,D013530,Surgical Wound Infection,may_treat,matched
+amikacin,641,D014552,Urinary Tract Infections,may_treat,matched
+amikacin,641,D016868,Serratia Infections,may_treat,matched
+amikacin,641,D018461,Soft Tissue Infections,may_treat,matched
+amikacin,641,D018805,Sepsis,may_treat,matched
+amikacin,641,D059413,Intraabdominal Infections,may_treat,matched
+amitriptyline,704,D003866,Depressive Disorder,may_treat,matched
+amitriptyline,704,D010146,Pain,may_treat,matched
+amoxapine,722,D003866,Depressive Disorder,may_treat,matched
+amoxapine,722,D011602,Psychophysiologic Disorders,may_treat,matched
+amphetamine,725,D001289,Attention Deficit Disorder with Hyperactivity,may_treat,matched
+amphetamine,725,D009290,Narcolepsy,may_treat,matched
+aripiprazole,89013,D012559,Schizophrenia,may_treat,matched
+aripiprazole lauroxil,1673265,D012559,Schizophrenia,may_treat,matched
+articaine / epinephrine,284622,D000402,Airway Obstruction,may_treat,matched
+articaine / epinephrine,284622,D000707,Anaphylaxis,may_treat,matched
+articaine / epinephrine,284622,D001919,Bradycardia,may_treat,matched
+articaine / epinephrine,284622,D001986,Bronchial Spasm,may_treat,matched
+articaine / epinephrine,284622,D005902,"Glaucoma, Open-Angle",may_treat,matched
+articaine / epinephrine,284622,D006323,Heart Arrest,may_treat,matched
+articaine / epinephrine,284622,D006327,Heart Block,may_treat,matched
+articaine / epinephrine,284622,D007022,Hypotension,may_treat,matched
+articaine / epinephrine,284622,D010146,Pain,may_prevent,matched
+articaine / epinephrine,284622,D010146,Pain,may_treat,matched
+articaine / epinephrine,284622,D012772,"Shock, Septic",may_treat,matched
+articaine / epinephrine,284622,D014693,Ventricular Fibrillation,may_treat,matched
+articaine / epinephrine,284622,D017180,"Tachycardia, Ventricular",may_treat,matched
+atazanavir,343047,D000163,Acquired Immunodeficiency Syndrome,may_treat,matched
+atomoxetine,38400,D001289,Attention Deficit Disorder with Hyperactivity,may_treat,matched
+atorvastatin,83367,D003324,Coronary Artery Disease,may_prevent,matched
+atorvastatin,83367,D003324,Coronary Artery Disease,may_treat,matched
+atorvastatin,83367,D006937,Hypercholesterolemia,may_treat,matched
+atorvastatin,83367,D006951,Hyperlipoproteinemias,may_treat,matched
+atorvastatin,83367,D015228,Hypertriglyceridemia,may_treat,matched
+avatrombopag,2045726,D013921,Thrombocytopenia,may_treat,matched
+azathioprine,1256,D001172,"Arthritis, Rheumatoid",may_treat,matched
+azathioprine,1256,D003093,"Colitis, Ulcerative",may_treat,matched
+azathioprine,1256,D003424,Crohn Disease,may_treat,matched
+azathioprine,1256,D006086,Graft vs Host Disease,may_prevent,matched
+azathioprine,1256,D008180,"Lupus Erythematosus, Systemic",may_treat,matched
+azathioprine,1256,D009103,Multiple Sclerosis,may_treat,matched
+azathioprine,1256,D016553,"Purpura, Thrombocytopenic, Idiopathic",may_treat,matched
+belinostat,1543543,D016411,"Lymphoma, T-Cell, Peripheral",may_treat,matched
+belzutifan,2567226,D006623,von Hippel-Lindau Disease,may_treat,matched
+brexpiprazole,1658314,D003865,Major Depressive Disorder,may_treat,matched
+brexpiprazole,1658314,D012559,Schizophrenia,may_treat,matched
+brivaracetam,1739745,D012640,Seizures,may_treat,matched
+bupivacaine,1815,D010146,Pain,may_prevent,matched
+bupivacaine,1815,D010149,Postoperative Pain,may_treat,matched
+capecitabine,194000,D001943,Breast Neoplasms,may_treat,matched
+capecitabine,194000,D015179,Colorectal Neoplasms,may_treat,matched
+carbamazepine,2002,D001714,Bipolar Disorder,may_treat,matched
+carbamazepine,2002,D004830,"Epilepsy, Tonic-Clonic",may_treat,matched
+carbamazepine,2002,D011618,Psychotic Disorders,may_treat,matched
+carbamazepine,2002,D012148,Restless Legs Syndrome,may_treat,matched
+carbamazepine,2002,D012559,Schizophrenia,may_treat,matched
+carbamazepine,2002,D013313,"Stress Disorders, Post-Traumatic",may_treat,matched
+carbamazepine,2002,D013375,Substance Withdrawal Syndrome,may_treat,matched
+carbamazepine,2002,D014277,Trigeminal Neuralgia,may_treat,matched
+carbamazepine,2002,D017029,"Epilepsy, Complex Partial",may_treat,matched
+carisoprodol,2101,D009120,Muscle Cramp,may_treat,matched
+carisoprodol,2101,D009127,Muscle Rigidity,may_treat,matched
+carisoprodol,2101,D009128,Muscle Spasticity,may_treat,matched
+carisoprodol,2101,D009220,Myositis,may_treat,matched
+carisoprodol,2101,D010146,Pain,may_treat,matched
+carisoprodol,2101,D013035,Spasm,may_treat,matched
+carvedilol,20352,D000787,Angina Pectoris,may_treat,matched
+carvedilol,20352,D006333,Heart Failure,may_treat,matched
+carvedilol,20352,D006973,Hypertension,may_treat,matched
+carvedilol,20352,D009203,Myocardial Infarction,may_treat,matched
+celecoxib,140587,D001172,"Arthritis, Rheumatoid",may_treat,matched
+celecoxib,140587,D004412,Dysmenorrhea,may_treat,matched
+celecoxib,140587,D010003,Osteoarthritis,may_treat,matched
+celecoxib,140587,D011125,Adenomatous Polyposis Coli,may_treat,matched
+celecoxib,140587,D013167,"Spondylitis, Ankylosing",may_treat,matched
+cevimeline,44281,D001172,"Arthritis, Rheumatoid",may_treat,matched
+cevimeline,44281,D010309,Parotitis,may_treat,matched
+cevimeline,44281,D014987,Xerostomia,may_treat,matched
+chloroquine,2393,D000562,Amebiasis,may_treat,matched
+chloroquine,2393,D001172,"Arthritis, Rheumatoid",may_treat,matched
+chloroquine,2393,D008179,"Lupus Erythematosus, Discoid",may_treat,matched
+chloroquine,2393,D008288,Malaria,may_prevent,matched
+chloroquine,2393,D008289,"Malaria, Avian",may_treat,matched
+chloroquine,2393,D010392,Pemphigus,may_treat,matched
+chloroquine,2393,D012595,"Scleroderma, Systemic",may_treat,matched
+chloroquine,2393,D016778,"Malaria, Falciparum",may_treat,matched
+chlorpropamide,2404,D003924,"Diabetes Mellitus, Type 2",may_treat,matched
+citalopram,2556,D000437,Alcoholism,may_treat,matched
+citalopram,2556,D003704,Dementia,may_treat,matched
+citalopram,2556,D003866,Depressive Disorder,may_treat,matched
+citalopram,2556,D003929,Diabetic Neuropathies,may_treat,matched
+citalopram,2556,D009771,Obsessive-Compulsive Disorder,may_treat,matched
+citalopram,2556,D014029,Tobacco Use Disorder,may_treat,matched
+clobazam,21241,D012640,Seizures,may_treat,matched
+clobazam,21241,D065768,Lennox Gastaut Syndrome,may_treat,matched
+clomipramine,2597,D003866,Depressive Disorder,may_treat,matched
+clomipramine,2597,D009771,Obsessive-Compulsive Disorder,may_treat,matched
+clomipramine,2597,D010146,Pain,may_treat,matched
+clomipramine,2597,D016584,Panic Disorder,may_treat,matched
+clopidogrel,32968,D002544,Cerebral Infarction,may_prevent,matched
+clopidogrel,32968,D003328,Coronary Thrombosis,may_prevent,matched
+clopidogrel,32968,D009203,Myocardial Infarction,may_prevent,matched
+clozapine,2626,D001714,Bipolar Disorder,may_treat,matched
+clozapine,2626,D011618,Psychotic Disorders,may_treat,matched
+clozapine,2626,D012559,Schizophrenia,may_treat,matched
+codeine,2670,D003371,Cough,may_treat,matched
+codeine,2670,D010146,Pain,may_treat,matched
+dabrafenib,1424911,D008545,Melanoma,may_treat,matched
+dapsone,3108,D003874,Dermatitis Herpetiformis,may_treat,matched
+dapsone,3108,D008288,Malaria,may_prevent,matched
+dapsone,3108,D011081,"Polychondritis, Relapsing",may_treat,matched
+dapsone,3108,D014123,Toxoplasmosis,may_prevent,matched
+dapsone,3108,D015440,"Leprosy, Lepromatous",may_treat,matched
+dapsone,3108,D017088,AIDS-Related Opportunistic Infections,may_treat,matched
+darifenacin,136198,D053201,"Urinary Bladder, Overactive",may_treat,matched
+darifenacin,136198,D053202,"Urinary Incontinence, Urge",may_treat,matched
+desflurane,27340,D010146,Pain,may_prevent,matched
+desflurane,27340,D010146,Pain,may_treat,matched
+desipramine,3247,D001289,Attention Deficit Disorder with Hyperactivity,may_treat,matched
+desipramine,3247,D003866,Depressive Disorder,may_treat,matched
+desipramine,3247,D010146,Pain,may_treat,matched
+desipramine,3247,D019966,Substance-Related Disorders,may_treat,matched
+deuruxolitinib,2716558,D000506,Alopecia Areata,may_treat,matched
+deutetrabenazine,1876905,D000071057,Tardive Dyskinesia,may_treat,matched
+deutetrabenazine,1876905,D002819,Chorea,may_treat,matched
+dexlansoprazole,816346,D004942,"Esophagitis, Peptic",may_treat,matched
+dexlansoprazole,816346,D005764,Gastroesophageal Reflux,may_treat,matched
+dexlansoprazole,816346,D006356,Heartburn,may_treat,matched
+dextromethorphan / quinidine,1040053,D001281,Atrial Fibrillation,may_treat,matched
+dextromethorphan / quinidine,1040053,D001282,Atrial Flutter,may_treat,matched
+dextromethorphan / quinidine,1040053,D003371,Cough,may_prevent,matched
+dextromethorphan / quinidine,1040053,D003371,Cough,may_treat,matched
+dextromethorphan / quinidine,1040053,D013617,"Tachycardia, Supraventricular",may_prevent,matched
+dextromethorphan / quinidine,1040053,D016778,"Malaria, Falciparum",may_prevent,matched
+dextromethorphan / quinidine,1040053,D017180,"Tachycardia, Ventricular",may_prevent,matched
+dextromethorphan hydrobromide / bupropion hydrochloride,,,,,no_match
+diazepam,3322,D000430,Alcohol Withdrawal Delirium,may_treat,matched
+diazepam,3322,D009128,Muscle Spasticity,may_treat,matched
+diazepam,3322,D013226,Status Epilepticus,may_treat,matched
+diazepam,3322,D016584,Panic Disorder,may_treat,matched
+dibekacin,3328,,,,no_relation
+dolutegravir,1433868,D015658,HIV Infections,may_treat,matched
+donepezil,135447,D000544,Alzheimer Disease,may_treat,matched
+doxepin,3638,D001008,Anxiety Disorders,may_treat,matched
+doxepin,3638,D003866,Depressive Disorder,may_treat,matched
+doxepin,3638,D003876,"Dermatitis, Atopic",may_treat,matched
+doxepin,3638,D010146,Pain,may_treat,matched
+doxepin,3638,D011537,Pruritus,may_treat,matched
+dronabinol,10402,D000855,Anorexia,may_treat,matched
+dronabinol,10402,D009325,Nausea,may_treat,matched
+dronabinol,10402,D014839,Vomiting,may_treat,matched
+efavirenz,195085,D000163,Acquired Immunodeficiency Syndrome,may_treat,matched
+elagolix,2049846,D015746,Abdominal Pain,may_treat,matched
+eliglustat,1547220,D005776,Gaucher Disease,may_treat,matched
+eltrombopag,711942,D000741,"Anemia, Aplastic",may_treat,matched
+eltrombopag,711942,D016553,"Purpura, Thrombocytopenic, Idiopathic",may_treat,matched
+enflurane,3920,D013224,Status Asthmaticus,may_treat,matched
+enflurane,3920,D018879,Ventricular Premature Complexes,may_treat,matched
+erdafitinib,2123125,D002295,"Carcinoma, Transitional Cell",may_treat,matched
+escitalopram,321988,D003865,Major Depressive Disorder,may_treat,matched
+esomeprazole,283742,D004381,Duodenal Ulcer,may_treat,matched
+esomeprazole,283742,D004941,Esophagitis,may_treat,matched
+esomeprazole,283742,D005764,Gastroesophageal Reflux,may_treat,matched
+esomeprazole,283742,D006356,Heartburn,may_treat,matched
+esomeprazole,283742,D013276,Stomach Ulcer,may_prevent,matched
+esomeprazole,283742,D015043,Zollinger-Ellison Syndrome,may_treat,matched
+esomeprazole,283742,D016481,Helicobacter Infections,may_treat,matched
+ethinyl estradiol / norelgestromin,352377,D000568,Amenorrhea,may_treat,matched
+ethinyl estradiol / norelgestromin,352377,D001943,Breast Neoplasms,may_treat,matched
+ethinyl estradiol / norelgestromin,352377,D007006,Hypogonadism,may_treat,matched
+ethinyl estradiol / norelgestromin,352377,D008594,"Menopause, Premature",may_treat,matched
+ethinyl estradiol / norelgestromin,352377,D008595,Menorrhagia,may_treat,matched
+ethinyl estradiol / norelgestromin,352377,D011247,Pregnancy,may_prevent,matched
+ethinyl estradiol / norelgestromin,352377,D011471,Prostatic Neoplasms,may_treat,matched
+ethinyl estradiol / norelgestromin,352377,D014592,Uterine Hemorrhage,may_treat,matched
+ethinyl estradiol / norelgestromin,352377,D015663,"Osteoporosis, Postmenopausal",may_prevent,matched
+ethinyl estradiol / norelgestromin,352377,D016649,Primary Ovarian Insufficiency,may_treat,matched
+ethinyl estradiol / norelgestromin,352377,D019584,Hot Flashes,may_treat,matched
+fesoterodine,797195,D053202,"Urinary Incontinence, Urge",may_treat,matched
+flecainide,4441,D001281,Atrial Fibrillation,may_treat,matched
+flecainide,4441,D013617,"Tachycardia, Supraventricular",may_treat,matched
+flecainide,4441,D017180,"Tachycardia, Ventricular",may_treat,matched
+flibanserin,1665509,D020018,"Sexual Dysfunctions, Psychological",may_treat,matched
+flucloxacillin,4448,D001424,Bacterial Infections,may_prevent,matched
+flucloxacillin,4448,D001424,Bacterial Infections,may_treat,matched
+flucytosine,4451,D001228,Aspergillosis,may_treat,matched
+flucytosine,4451,D002177,Candidiasis,may_treat,matched
+flucytosine,4451,D002862,Chromoblastomycosis,may_treat,matched
+flucytosine,4451,D016919,"Meningitis, Cryptococcal",may_treat,matched
+flucytosine,4451,D017088,AIDS-Related Opportunistic Infections,may_treat,matched
+fluorouracil,4492,D001943,Breast Neoplasms,may_treat,matched
+fluorouracil,4492,D002280,Basal Cell Carcinoma,may_treat,matched
+fluorouracil,4492,D003110,Colonic Neoplasms,may_treat,matched
+fluorouracil,4492,D006258,Head and Neck Neoplasms,may_treat,matched
+fluorouracil,4492,D007642,Keratosis,may_treat,matched
+fluorouracil,4492,D010190,Pancreatic Neoplasms,may_treat,matched
+fluorouracil,4492,D012004,Rectal Neoplasms,may_treat,matched
+fluorouracil,4492,D013274,Stomach Neoplasms,may_treat,matched
+fluoxetine,4493,D002032,Bulimia,may_treat,matched
+fluoxetine,4493,D003865,Major Depressive Disorder,may_treat,matched
+fluoxetine,4493,D009771,Obsessive-Compulsive Disorder,may_treat,matched
+fluoxetine,4493,D016584,Panic Disorder,may_treat,matched
+fluoxetine / olanzapine,611247,D001714,Bipolar Disorder,may_treat,matched
+fluoxetine / olanzapine,611247,D002032,Bulimia,may_treat,matched
+fluoxetine / olanzapine,611247,D003865,Major Depressive Disorder,may_treat,matched
+fluoxetine / olanzapine,611247,D009771,Obsessive-Compulsive Disorder,may_treat,matched
+fluoxetine / olanzapine,611247,D011618,Psychotic Disorders,may_treat,matched
+fluoxetine / olanzapine,611247,D012559,Schizophrenia,may_treat,matched
+fluoxetine / olanzapine,611247,D016584,Panic Disorder,may_treat,matched
+flurbiprofen,4502,D001172,"Arthritis, Rheumatoid",may_treat,matched
+flurbiprofen,4502,D007249,Inflammation,may_treat,matched
+flurbiprofen,4502,D008269,Macular Edema,may_prevent,matched
+flurbiprofen,4502,D008269,Macular Edema,may_treat,matched
+flurbiprofen,4502,D010003,Osteoarthritis,may_treat,matched
+flurbiprofen,4502,D015877,Miosis,may_prevent,matched
+flurbiprofen,4502,D015877,Miosis,may_treat,matched
+flutamide,4508,D006628,Hirsutism,may_treat,matched
+flutamide,4508,D011471,Prostatic Neoplasms,may_treat,matched
+fluvastatin,41127,D003324,Coronary Artery Disease,may_prevent,matched
+fluvastatin,41127,D003324,Coronary Artery Disease,may_treat,matched
+fluvastatin,41127,D006937,Hypercholesterolemia,may_treat,matched
+fluvastatin,41127,D006951,Hyperlipoproteinemias,may_treat,matched
+fluvastatin,41127,D015228,Hypertriglyceridemia,may_treat,matched
+fluvoxamine,42355,D003866,Depressive Disorder,may_treat,matched
+fluvoxamine,42355,D009771,Obsessive-Compulsive Disorder,may_treat,matched
+fluvoxamine,42355,D016584,Panic Disorder,may_treat,matched
+fosphenytoin,72236,D012640,Seizures,may_prevent,matched
+fosphenytoin,72236,D012640,Seizures,may_treat,matched
+fosphenytoin,72236,D013226,Status Epilepticus,may_treat,matched
+galantamine,4637,D000544,Alzheimer Disease,may_treat,matched
+gefitinib,328134,D002289,"Carcinoma, Non-Small-Cell Lung",may_treat,matched
+gentamicin,1596450,D001850,"Bone Diseases, Infectious",may_treat,matched
+gentamicin,1596450,D002494,Central Nervous System Infections,may_treat,matched
+gentamicin,1596450,D004696,Endocarditis,may_treat,matched
+gentamicin,1596450,D004697,"Endocarditis, Bacterial",may_prevent,matched
+gentamicin,1596450,D004927,Escherichia coli Infections,may_treat,matched
+gentamicin,1596450,D007710,Klebsiella Infections,may_treat,matched
+gentamicin,1596450,D011512,Proteus Infections,may_treat,matched
+gentamicin,1596450,D011552,Pseudomonas Infections,may_treat,matched
+gentamicin,1596450,D012141,Respiratory Tract Infections,may_treat,matched
+gentamicin,1596450,D013203,Staphylococcal Infections,may_treat,matched
+gentamicin,1596450,D014395,"Peritonitis, Tuberculous",may_treat,matched
+gentamicin,1596450,D014552,Urinary Tract Infections,may_treat,matched
+gentamicin,1596450,D015818,"Eye Infections, Bacterial",may_treat,matched
+gentamicin,1596450,D016868,Serratia Infections,may_treat,matched
+gentamicin,1596450,D017192,"Skin Diseases, Bacterial",may_treat,matched
+gentamicin,1596450,D018461,Soft Tissue Infections,may_treat,matched
+gentamicin,1596450,D018805,Sepsis,may_treat,matched
+glimepiride,25789,D003924,"Diabetes Mellitus, Type 2",may_treat,matched
+glipizide,4821,D003924,"Diabetes Mellitus, Type 2",may_treat,matched
+glyburide,4815,D003924,"Diabetes Mellitus, Type 2",may_treat,matched
+haloperidol,5093,D002653,Child Behavior Disorders,may_treat,matched
+haloperidol,5093,D005879,Tourette Syndrome,may_treat,matched
+haloperidol,5093,D011618,Psychotic Disorders,may_treat,matched
+haloperidol,5093,D012559,Schizophrenia,may_treat,matched
+haloperidol,5093,D013375,Substance Withdrawal Syndrome,may_treat,matched
+haloperidol,5093,D014839,Vomiting,may_treat,matched
+halothane,5095,D013224,Status Asthmaticus,may_treat,matched
+hydralazine,5470,D006333,Heart Failure,may_treat,matched
+hydralazine,5470,D006974,"Hypertension, Malignant",may_treat,matched
+hydralazine,5470,D006976,"Hypertension, Pulmonary",may_treat,matched
+hydrocodone,5489,D003371,Cough,may_treat,matched
+hydrocodone,5489,D008173,"Lung Diseases, Obstructive",may_treat,matched
+hydrocodone,5489,D010149,Postoperative Pain,may_treat,matched
+hydroxychloroquine,5521,D001172,"Arthritis, Rheumatoid",may_treat,matched
+hydroxychloroquine,5521,D008180,"Lupus Erythematosus, Systemic",may_treat,matched
+hydroxychloroquine,5521,D008288,Malaria,may_prevent,matched
+hydroxychloroquine,5521,D008288,Malaria,may_treat,matched
+hydroxychloroquine,5521,D010787,Photosensitivity Disorders,may_treat,matched
+hydroxychloroquine,5521,D017119,Porphyria Cutanea Tarda,may_treat,matched
+ibuprofen,5640,D001171,"Arthritis, Juvenile",may_treat,matched
+ibuprofen,5640,D001172,"Arthritis, Rheumatoid",may_treat,matched
+ibuprofen,5640,D002062,Bursitis,may_treat,matched
+ibuprofen,5640,D004412,Dysmenorrhea,may_treat,matched
+ibuprofen,5640,D005334,Fever,may_treat,matched
+ibuprofen,5640,D006073,Gout,may_treat,matched
+ibuprofen,5640,D007249,Inflammation,may_treat,matched
+ibuprofen,5640,D008595,Menorrhagia,may_treat,matched
+ibuprofen,5640,D010003,Osteoarthritis,may_treat,matched
+ibuprofen,5640,D010146,Pain,may_prevent,matched
+ibuprofen,5640,D010149,Postoperative Pain,may_treat,matched
+ibuprofen,5640,D011293,Premenstrual Syndrome,may_treat,matched
+ibuprofen,5640,D013167,"Spondylitis, Ankylosing",may_treat,matched
+iloperidone,73178,D012559,Schizophrenia,may_treat,matched
+imipramine,5691,D001289,Attention Deficit Disorder with Hyperactivity,may_treat,matched
+imipramine,5691,D003866,Depressive Disorder,may_treat,matched
+imipramine,5691,D004775,Enuresis,may_treat,matched
+imipramine,5691,D010146,Pain,may_treat,matched
+imipramine,5691,D016584,Panic Disorder,may_treat,matched
+irinotecan,51499,D001943,Breast Neoplasms,may_treat,matched
+irinotecan,51499,D002289,"Carcinoma, Non-Small-Cell Lung",may_treat,matched
+irinotecan,51499,D003110,Colonic Neoplasms,may_treat,matched
+irinotecan,51499,D007938,Leukemia,may_treat,matched
+irinotecan,51499,D008223,Lymphoma,may_treat,matched
+irinotecan,51499,D009362,Neoplasm Metastasis,may_treat,matched
+irinotecan,51499,D010190,Pancreatic Neoplasms,may_treat,matched
+irinotecan,51499,D012004,Rectal Neoplasms,may_treat,matched
+irinotecan,51499,D013274,Stomach Neoplasms,may_treat,matched
+isoflurane,6026,D003866,Depressive Disorder,may_treat,matched
+isoflurane,6026,D013224,Status Asthmaticus,may_treat,matched
+isoniazid,6038,D014376,Tuberculosis,may_prevent,matched
+isoniazid,6038,D014376,Tuberculosis,may_treat,matched
+ivacaftor,1243041,D003550,Cystic Fibrosis,may_treat,matched
+kanamycin,6099,D000151,Acinetobacter Infections,may_treat,matched
+kanamycin,6099,D001424,Bacterial Infections,may_prevent,matched
+kanamycin,6099,D004927,Escherichia coli Infections,may_treat,matched
+kanamycin,6099,D006501,Hepatic Encephalopathy,may_treat,matched
+kanamycin,6099,D007710,Klebsiella Infections,may_treat,matched
+kanamycin,6099,D009164,Mycobacterium Infections,may_treat,matched
+kanamycin,6099,D011512,Proteus Infections,may_treat,matched
+kanamycin,6099,D012141,Respiratory Tract Infections,may_treat,matched
+kanamycin,6099,D013203,Staphylococcal Infections,may_treat,matched
+kanamycin,6099,D016868,Serratia Infections,may_treat,matched
+lamotrigine,28439,D001714,Bipolar Disorder,may_treat,matched
+lamotrigine,28439,D004828,"Epilepsies, Partial",may_treat,matched
+lamotrigine,28439,D012640,Seizures,may_treat,matched
+lamotrigine,28439,D065768,Lennox Gastaut Syndrome,may_treat,matched
+lansoprazole,17128,D004381,Duodenal Ulcer,may_treat,matched
+lansoprazole,17128,D004941,Esophagitis,may_treat,matched
+lansoprazole,17128,D005764,Gastroesophageal Reflux,may_treat,matched
+lansoprazole,17128,D013276,Stomach Ulcer,may_treat,matched
+lansoprazole,17128,D015043,Zollinger-Ellison Syndrome,may_treat,matched
+lansoprazole,17128,D016481,Helicobacter Infections,may_treat,matched
+lesinurad,1731031,D033461,Hyperuricemia,may_treat,matched
+lidocaine / prilocaine,166283,D002056,Burns,may_treat,matched
+lidocaine / prilocaine,166283,D004935,Esophageal Diseases,may_treat,matched
+lidocaine / prilocaine,166283,D009059,Mouth Diseases,may_treat,matched
+lidocaine / prilocaine,166283,D010146,Pain,may_prevent,matched
+lidocaine / prilocaine,166283,D010146,Pain,may_treat,matched
+lidocaine / prilocaine,166283,D013614,"Tachycardia, Paroxysmal",may_treat,matched
+lidocaine / prilocaine,166283,D014098,Toothache,may_prevent,matched
+lidocaine / prilocaine,166283,D014693,Ventricular Fibrillation,may_treat,matched
+lidocaine / prilocaine,166283,D017180,"Tachycardia, Ventricular",may_treat,matched
+lidocaine / prilocaine,166283,D018879,Ventricular Premature Complexes,may_treat,matched
+lidocaine / prilocaine,166283,D064420,Drug-Related Side Effects and Adverse Reactions,may_treat,matched
+lidocaine and tetracaine,608568,D002056,Burns,may_treat,matched
+lidocaine and tetracaine,608568,D004935,Esophageal Diseases,may_treat,matched
+lidocaine and tetracaine,608568,D009059,Mouth Diseases,may_treat,matched
+lidocaine and tetracaine,608568,D010146,Pain,may_prevent,matched
+lidocaine and tetracaine,608568,D010146,Pain,may_treat,matched
+lidocaine and tetracaine,608568,D013614,"Tachycardia, Paroxysmal",may_treat,matched
+lidocaine and tetracaine,608568,D014693,Ventricular Fibrillation,may_treat,matched
+lidocaine and tetracaine,608568,D017180,"Tachycardia, Ventricular",may_treat,matched
+lidocaine and tetracaine,608568,D018879,Ventricular Premature Complexes,may_treat,matched
+lidocaine and tetracaine,608568,D064420,Drug-Related Side Effects and Adverse Reactions,may_treat,matched
+lofexidine,28863,D013375,Substance Withdrawal Syndrome,may_treat,matched
+lornoxicam,20890,,,,no_relation
+lovastatin,6472,D003324,Coronary Artery Disease,may_prevent,matched
+lovastatin,6472,D003324,Coronary Artery Disease,may_treat,matched
+lovastatin,6472,D006937,Hypercholesterolemia,may_treat,matched
+lovastatin,6472,D006951,Hyperlipoproteinemias,may_treat,matched
+lovastatin,6472,D015228,Hypertriglyceridemia,may_treat,matched
+lusutrombopag,2054984,D013921,Thrombocytopenia,may_treat,matched
+mavacamten,2600867,D002312,"Cardiomyopathy, Hypertrophic",may_treat,matched
+meclizine,6676,D009041,Motion Sickness,may_prevent,matched
+meclizine,6676,D009041,Motion Sickness,may_treat,matched
+meclizine,6676,D014717,Vertigo,may_treat,matched
+meloxicam,41493,D001172,"Arthritis, Rheumatoid",may_treat,matched
+meloxicam,41493,D010003,Osteoarthritis,may_treat,matched
+mepivacaine,6759,D010146,Pain,may_prevent,matched
+mepivacaine,6759,D010146,Pain,may_treat,matched
+mercaptopurine,103,D008228,"Lymphoma, Non-Hodgkin",may_treat,matched
+mercaptopurine,103,D015451,"Leukemia, Lymphocytic, Chronic, B-Cell",may_treat,matched
+mercaptopurine,103,D054198,Precursor Cell Lymphoblastic Leukemia-Lymphoma,may_treat,matched
+methoxyflurane,6857,,,,no_relation
+methylene blue,6878,D003490,Cyanosis,may_prevent,matched
+methylene blue,6878,D003490,Cyanosis,may_treat,matched
+methylene blue,6878,D006561,Herpes Simplex,may_treat,matched
+methylene blue,6878,D008708,Methemoglobinemia,may_treat,matched
+methylene blue,6878,D011041,Poisoning,may_treat,matched
+methylene blue,6878,D014552,Urinary Tract Infections,may_treat,matched
+methylene blue,6878,D020347,Lithiasis,may_treat,matched
+metoclopramide,6915,D005764,Gastroesophageal Reflux,may_treat,matched
+metoclopramide,6915,D018589,Gastroparesis,may_treat,matched
+metoclopramide,6915,D020250,Postoperative Nausea and Vomiting,may_prevent,matched
+metoclopramide,6915,D020250,Postoperative Nausea and Vomiting,may_treat,matched
+metoprolol,6918,D000787,Angina Pectoris,may_treat,matched
+metoprolol,6918,D001281,Atrial Fibrillation,may_treat,matched
+metoprolol,6918,D001282,Atrial Flutter,may_treat,matched
+metoprolol,6918,D006333,Heart Failure,may_treat,matched
+metoprolol,6918,D006973,Hypertension,may_treat,matched
+metoprolol,6918,D009203,Myocardial Infarction,may_treat,matched
+metoprolol,6918,D013617,"Tachycardia, Supraventricular",may_treat,matched
+metoprolol,6918,D014693,Ventricular Fibrillation,may_treat,matched
+metoprolol,6918,D017180,"Tachycardia, Ventricular",may_treat,matched
+mirabegron,1300786,D053201,"Urinary Bladder, Overactive",may_treat,matched
+mirabegron,1300786,D053202,"Urinary Incontinence, Urge",may_treat,matched
+moviprep,,,,,no_match
+nalidixic acid,7240,D004927,Escherichia coli Infections,may_treat,matched
+nalidixic acid,7240,D007710,Klebsiella Infections,may_treat,matched
+nalidixic acid,7240,D011512,Proteus Infections,may_treat,matched
+nalidixic acid,7240,D012480,Salmonella Infections,may_treat,matched
+nalidixic acid,7240,D014552,Urinary Tract Infections,may_treat,matched
+nateglinide,274332,D003924,"Diabetes Mellitus, Type 2",may_treat,matched
+nebivolol,31555,D006974,"Hypertension, Malignant",may_treat,matched
+neomycin,7299,D001424,Bacterial Infections,may_prevent,matched
+neomycin,7299,D004927,Escherichia coli Infections,may_treat,matched
+neomycin,7299,D006501,Hepatic Encephalopathy,may_treat,matched
+neomycin,7299,D017192,"Skin Diseases, Bacterial",may_treat,matched
+netilmicin,7337,D013203,Staphylococcal Infections,may_treat,matched
+netilmicin,7337,D016905,Gram-Negative Bacterial Infections,may_treat,matched
+nilotinib,662281,D015465,"Leukemia, Myeloid, Accelerated Phase",may_treat,matched
+nilotinib,662281,D015466,"Leukemia, Myeloid, Chronic-Phase",may_treat,matched
+nilotinib,662281,D046152,Gastrointestinal Stromal Tumors,may_treat,matched
+nitrofurantoin,7454,D004927,Escherichia coli Infections,may_treat,matched
+nitrofurantoin,7454,D007710,Klebsiella Infections,may_treat,matched
+nitrofurantoin,7454,D013203,Staphylococcal Infections,may_treat,matched
+nitrofurantoin,7454,D014552,Urinary Tract Infections,may_prevent,matched
+nitrofurantoin,7454,D014552,Urinary Tract Infections,may_treat,matched
+nortriptyline,7531,D001008,Anxiety Disorders,may_treat,matched
+nortriptyline,7531,D001289,Attention Deficit Disorder with Hyperactivity,may_treat,matched
+nortriptyline,7531,D003866,Depressive Disorder,may_treat,matched
+nortriptyline,7531,D004775,Enuresis,may_treat,matched
+nortriptyline,7531,D010146,Pain,may_treat,matched
+oliceridine,2392230,D059787,Acute Pain,may_prevent,matched
+oliceridine,2392230,D059787,Acute Pain,may_treat,matched
+omeprazole,7646,D004381,Duodenal Ulcer,may_treat,matched
+omeprazole,7646,D004941,Esophagitis,may_treat,matched
+omeprazole,7646,D005764,Gastroesophageal Reflux,may_treat,matched
+omeprazole,7646,D006356,Heartburn,may_treat,matched
+omeprazole,7646,D013276,Stomach Ulcer,may_treat,matched
+omeprazole,7646,D015043,Zollinger-Ellison Syndrome,may_treat,matched
+omeprazole,7646,D016481,Helicobacter Infections,may_treat,matched
+ondansetron,26225,D000437,Alcoholism,may_treat,matched
+ondansetron,26225,D020250,Postoperative Nausea and Vomiting,may_prevent,matched
+oxcarbazepine,32624,D004828,"Epilepsies, Partial",may_treat,matched
+oxymetazoline and tetracaine,,,,,no_match
+pantoprazole,40790,D004941,Esophagitis,may_treat,matched
+pantoprazole,40790,D005764,Gastroesophageal Reflux,may_treat,matched
+pantoprazole,40790,D006356,Heartburn,may_treat,matched
+pantoprazole,40790,D015043,Zollinger-Ellison Syndrome,may_treat,matched
+pantoprazole,40790,D016481,Helicobacter Infections,may_treat,matched
+paromomycin,7934,D000562,Amebiasis,may_treat,matched
+paromomycin,7934,D003457,Cryptosporidiosis,may_treat,matched
+paroxetine,32937,D001068,Feeding and Eating Disorders,may_treat,matched
+paroxetine,32937,D003866,Depressive Disorder,may_treat,matched
+paroxetine,32937,D009771,Obsessive-Compulsive Disorder,may_treat,matched
+paroxetine,32937,D010698,Phobic Disorders,may_treat,matched
+paroxetine,32937,D013313,"Stress Disorders, Post-Traumatic",may_treat,matched
+paroxetine,32937,D016584,Panic Disorder,may_treat,matched
+pazopanib,714438,D002292,"Carcinoma, Renal Cell",may_treat,matched
+pazopanib,714438,D012983,Soft Tissue Neoplasms,may_treat,matched
+peginterferon alfa-2a,120608,D001932,Brain Neoplasms,may_treat,matched
+peginterferon alfa-2a,120608,D002292,"Carcinoma, Renal Cell",may_treat,matched
+peginterferon alfa-2a,120608,D003449,Cryoglobulinemia,may_treat,matched
+peginterferon alfa-2a,120608,D003699,Hepatitis D,may_treat,matched
+peginterferon alfa-2a,120608,D006391,Hemangioma,may_treat,matched
+peginterferon alfa-2a,120608,D006528,"Carcinoma, Hepatocellular",may_treat,matched
+peginterferon alfa-2a,120608,D007078,Ileal Neoplasms,may_treat,matched
+peginterferon alfa-2a,120608,D007943,"Leukemia, Hairy Cell",may_treat,matched
+peginterferon alfa-2a,120608,D008268,Macular Degeneration,may_treat,matched
+peginterferon alfa-2a,120608,D008545,Melanoma,may_treat,matched
+peginterferon alfa-2a,120608,D009101,Multiple Myeloma,may_treat,matched
+peginterferon alfa-2a,120608,D009182,Mycosis Fungoides,may_treat,matched
+peginterferon alfa-2a,120608,D012514,"Sarcoma, Kaposi",may_treat,matched
+peginterferon alfa-2a,120608,D012751,Sezary Syndrome,may_treat,matched
+peginterferon alfa-2a,120608,D012878,Skin Neoplasms,may_treat,matched
+peginterferon alfa-2a,120608,D012883,Skin Ulcer,may_treat,matched
+peginterferon alfa-2a,120608,D013920,"Thrombocythemia, Essential",may_treat,matched
+peginterferon alfa-2a,120608,D013921,Thrombocytopenia,may_treat,matched
+peginterferon alfa-2a,120608,D014860,Warts,may_treat,matched
+peginterferon alfa-2a,120608,D015179,Colorectal Neoplasms,may_treat,matched
+peginterferon alfa-2a,120608,D017681,Hypereosinophilic Syndrome,may_treat,matched
+peginterferon alfa-2a,120608,D019694,"Hepatitis B, Chronic",may_treat,matched
+peginterferon alfa-2a,120608,D019698,"Hepatitis C, Chronic",may_treat,matched
+peginterferon alfa-2b,253453,D001932,Brain Neoplasms,may_treat,matched
+peginterferon alfa-2b,253453,D002292,"Carcinoma, Renal Cell",may_treat,matched
+peginterferon alfa-2b,253453,D003449,Cryoglobulinemia,may_treat,matched
+peginterferon alfa-2b,253453,D003699,Hepatitis D,may_treat,matched
+peginterferon alfa-2b,253453,D006391,Hemangioma,may_treat,matched
+peginterferon alfa-2b,253453,D006528,"Carcinoma, Hepatocellular",may_treat,matched
+peginterferon alfa-2b,253453,D007078,Ileal Neoplasms,may_treat,matched
+peginterferon alfa-2b,253453,D007943,"Leukemia, Hairy Cell",may_treat,matched
+peginterferon alfa-2b,253453,D008268,Macular Degeneration,may_treat,matched
+peginterferon alfa-2b,253453,D008545,Melanoma,may_treat,matched
+peginterferon alfa-2b,253453,D009101,Multiple Myeloma,may_treat,matched
+peginterferon alfa-2b,253453,D009182,Mycosis Fungoides,may_treat,matched
+peginterferon alfa-2b,253453,D012514,"Sarcoma, Kaposi",may_treat,matched
+peginterferon alfa-2b,253453,D012751,Sezary Syndrome,may_treat,matched
+peginterferon alfa-2b,253453,D012878,Skin Neoplasms,may_treat,matched
+peginterferon alfa-2b,253453,D012883,Skin Ulcer,may_treat,matched
+peginterferon alfa-2b,253453,D013920,"Thrombocythemia, Essential",may_treat,matched
+peginterferon alfa-2b,253453,D013921,Thrombocytopenia,may_treat,matched
+peginterferon alfa-2b,253453,D014860,Warts,may_treat,matched
+peginterferon alfa-2b,253453,D015179,Colorectal Neoplasms,may_treat,matched
+peginterferon alfa-2b,253453,D017681,Hypereosinophilic Syndrome,may_treat,matched
+peginterferon alfa-2b,253453,D019698,"Hepatitis C, Chronic",may_treat,matched
+pegloticase,1011650,D006073,Gout,may_treat,matched
+perphenazine,8076,D005879,Tourette Syndrome,may_treat,matched
+perphenazine,8076,D006816,Huntington Disease,may_treat,matched
+perphenazine,8076,D009325,Nausea,may_treat,matched
+perphenazine,8076,D011618,Psychotic Disorders,may_treat,matched
+perphenazine,8076,D012202,Reye Syndrome,may_treat,matched
+perphenazine,8076,D012559,Schizophrenia,may_treat,matched
+perphenazine,8076,D013375,Substance Withdrawal Syndrome,may_treat,matched
+perphenazine,8076,D014103,Torticollis,may_treat,matched
+perphenazine,8076,D014839,Vomiting,may_treat,matched
+phenprocoumon,8150,D011655,Pulmonary Embolism,may_prevent,matched
+phenprocoumon,8150,D011655,Pulmonary Embolism,may_treat,matched
+phenprocoumon,8150,D013923,Thromboembolism,may_prevent,matched
+phenprocoumon,8150,D013923,Thromboembolism,may_treat,matched
+phenprocoumon,8150,D020246,Venous Thrombosis,may_prevent,matched
+phenprocoumon,8150,D020246,Venous Thrombosis,may_treat,matched
+phenytoin,8183,D004830,"Epilepsy, Tonic-Clonic",may_treat,matched
+phenytoin,8183,D004833,"Epilepsy, Temporal Lobe",may_treat,matched
+phenytoin,8183,D004834,"Epilepsy, Post-Traumatic",may_prevent,matched
+phenytoin,8183,D013226,Status Epilepticus,may_treat,matched
+pimozide,8331,D005879,Tourette Syndrome,may_treat,matched
+pimozide,8331,D006816,Huntington Disease,may_treat,matched
+pimozide,8331,D011618,Psychotic Disorders,may_treat,matched
+piroxicam,8356,D001172,"Arthritis, Rheumatoid",may_treat,matched
+piroxicam,8356,D007249,Inflammation,may_treat,matched
+piroxicam,8356,D010003,Osteoarthritis,may_treat,matched
+piroxicam,8356,D013167,"Spondylitis, Ankylosing",may_treat,matched
+piroxicam,8356,D013471,Sunburn,may_treat,matched
+pitavastatin,861634,D003324,Coronary Artery Disease,may_prevent,matched
+pitavastatin,861634,D006937,Hypercholesterolemia,may_treat,matched
+pitavastatin,861634,D006951,Hyperlipoproteinemias,may_treat,matched
+pitavastatin,861634,D015228,Hypertriglyceridemia,may_treat,matched
+pitolisant,2197878,D012893,Sleep Wake Disorders,may_treat,matched
+plazomicin,2049549,D004927,Escherichia coli Infections,may_treat,matched
+plazomicin,2049549,D011704,Pyelonephritis,may_prevent,matched
+plazomicin,2049549,D011704,Pyelonephritis,may_treat,matched
+plazomicin,2049549,D014552,Urinary Tract Infections,may_prevent,matched
+plazomicin,2049549,D014552,Urinary Tract Infections,may_treat,matched
+pravastatin,42463,D003324,Coronary Artery Disease,may_prevent,matched
+pravastatin,42463,D003324,Coronary Artery Disease,may_treat,matched
+pravastatin,42463,D006937,Hypercholesterolemia,may_treat,matched
+pravastatin,42463,D006951,Hyperlipoproteinemias,may_treat,matched
+pravastatin,42463,D015228,Hypertriglyceridemia,may_treat,matched
+primaquine,8687,D016778,"Malaria, Falciparum",may_treat,matched
+primaquine,8687,D016780,"Malaria, Vivax",may_prevent,matched
+primaquine,8687,D016780,"Malaria, Vivax",may_treat,matched
+procainamide,8700,D001281,Atrial Fibrillation,may_treat,matched
+procainamide,8700,D001282,Atrial Flutter,may_treat,matched
+procainamide,8700,D013617,"Tachycardia, Supraventricular",may_treat,matched
+procainamide,8700,D017180,"Tachycardia, Ventricular",may_treat,matched
+procainamide,8700,D018879,Ventricular Premature Complexes,may_treat,matched
+propafenone,8754,D001281,Atrial Fibrillation,may_treat,matched
+propafenone,8754,D013617,"Tachycardia, Supraventricular",may_treat,matched
+propranolol,8787,D000787,Angina Pectoris,may_treat,matched
+propranolol,8787,D004932,Esophageal and Gastric Varices,may_treat,matched
+propranolol,8787,D006333,Heart Failure,may_treat,matched
+propranolol,8787,D006973,Hypertension,may_treat,matched
+propranolol,8787,D008881,Migraine Disorders,may_prevent,matched
+propranolol,8787,D009203,Myocardial Infarction,may_treat,matched
+propranolol,8787,D010673,Pheochromocytoma,may_treat,matched
+propranolol,8787,D013617,"Tachycardia, Supraventricular",may_treat,matched
+propranolol,8787,D014693,Ventricular Fibrillation,may_treat,matched
+propranolol,8787,D016584,Panic Disorder,may_treat,matched
+propranolol,8787,D017180,"Tachycardia, Ventricular",may_treat,matched
+propranolol,8787,D020329,Essential Tremor,may_treat,matched
+protriptyline,8886,D003866,Depressive Disorder,may_treat,matched
+quetiapine,51272,D001321,Autistic Disorder,may_treat,matched
+quetiapine,51272,D001714,Bipolar Disorder,may_treat,matched
+quetiapine,51272,D003865,Major Depressive Disorder,may_treat,matched
+quetiapine,51272,D011618,Psychotic Disorders,may_treat,matched
+quetiapine,51272,D012559,Schizophrenia,may_treat,matched
+rabeprazole,114979,D004381,Duodenal Ulcer,may_treat,matched
+rabeprazole,114979,D005764,Gastroesophageal Reflux,may_treat,matched
+rabeprazole,114979,D006356,Heartburn,may_treat,matched
+rabeprazole,114979,D015043,Zollinger-Ellison Syndrome,may_treat,matched
+rabeprazole,114979,D016481,Helicobacter Infections,may_treat,matched
+raltegravir,719872,D015658,HIV Infections,may_treat,matched
+rasburicase,283821,D015275,Tumor Lysis Syndrome,may_treat,matched
+rasburicase,283821,D033461,Hyperuricemia,may_treat,matched
+relugolix / estradiol / norethindrone acetate,,,,,no_match
+ribavirin,9344,D000258,"Adenovirus Infections, Human",may_treat,matched
+ribavirin,9344,D014901,West Nile Fever,may_treat,matched
+ribavirin,9344,D018357,Respiratory Syncytial Virus Infections,may_treat,matched
+ribavirin,9344,D019698,"Hepatitis C, Chronic",may_treat,matched
+ribostamycin,,,,,no_match
+risperidone,35636,D001321,Autistic Disorder,may_treat,matched
+risperidone,35636,D001714,Bipolar Disorder,may_treat,matched
+risperidone,35636,D003704,Dementia,may_treat,matched
+risperidone,35636,D005879,Tourette Syndrome,may_treat,matched
+risperidone,35636,D012559,Schizophrenia,may_treat,matched
+ropivacaine,35780,D010146,Pain,may_prevent,matched
+ropivacaine,35780,D010149,Postoperative Pain,may_treat,matched
+rosuvastatin,301542,D003324,Coronary Artery Disease,may_prevent,matched
+rosuvastatin,301542,D003324,Coronary Artery Disease,may_treat,matched
+rosuvastatin,301542,D006937,Hypercholesterolemia,may_treat,matched
+rosuvastatin,301542,D006951,Hyperlipoproteinemias,may_treat,matched
+rosuvastatin,301542,D015228,Hypertriglyceridemia,may_treat,matched
+sacituzumab govitecan,2360232,D064726,Triple Negative Breast Neoplasms,may_treat,matched
+seladelpar,2690869,D008105,"Liver Cirrhosis, Biliary",may_treat,matched
+sertraline,36437,D001068,Feeding and Eating Disorders,may_treat,matched
+sertraline,36437,D003866,Depressive Disorder,may_treat,matched
+sertraline,36437,D009771,Obsessive-Compulsive Disorder,may_treat,matched
+sertraline,36437,D013313,"Stress Disorders, Post-Traumatic",may_treat,matched
+sertraline,36437,D016584,Panic Disorder,may_treat,matched
+sevoflurane,36453,D010146,Pain,may_prevent,matched
+sevoflurane,36453,D010146,Pain,may_treat,matched
+simvastatin,36567,D003324,Coronary Artery Disease,may_prevent,matched
+simvastatin,36567,D003324,Coronary Artery Disease,may_treat,matched
+simvastatin,36567,D006937,Hypercholesterolemia,may_treat,matched
+simvastatin,36567,D006951,Hyperlipoproteinemias,may_treat,matched
+simvastatin,36567,D015228,Hypertriglyceridemia,may_treat,matched
+siponimod,2121085,D020528,"Multiple Sclerosis, Chronic Progressive",may_treat,matched
+siponimod,2121085,D020529,"Multiple Sclerosis, Relapsing-Remitting",may_treat,matched
+sodium ascorbate,267366,D000740,Anemia,may_treat,matched
+sodium ascorbate,267366,D003139,Common Cold,may_treat,matched
+sodium ascorbate,267366,D008708,Methemoglobinemia,may_treat,matched
+sodium ascorbate,267366,D012614,Scurvy,may_treat,matched
+sodium ascorbate,267366,D014950,"Wounds, Penetrating",may_treat,matched
+sodium ascorbate,267366,D020176,Tyrosinemias,may_treat,matched
+sodium nitrite,9894,,,,no_relation
+streptomycin,10109,D002006,Brucellosis,may_treat,matched
+streptomycin,10109,D002602,Chancroid,may_treat,matched
+streptomycin,10109,D004697,"Endocarditis, Bacterial",may_treat,matched
+streptomycin,10109,D004927,Escherichia coli Infections,may_treat,matched
+streptomycin,10109,D006100,Granuloma Inguinale,may_treat,matched
+streptomycin,10109,D007710,Klebsiella Infections,may_treat,matched
+streptomycin,10109,D009164,Mycobacterium Infections,may_treat,matched
+streptomycin,10109,D010930,Plague,may_treat,matched
+streptomycin,10109,D011512,Proteus Infections,may_treat,matched
+streptomycin,10109,D013290,Streptococcal Infections,may_treat,matched
+streptomycin,10109,D014406,Tularemia,may_treat,matched
+streptomycin,10109,D014552,Urinary Tract Infections,may_treat,matched
+succinylcholine,10154,,,,no_relation
+sulfamethoxazole / trimethoprim,10831,D001991,Bronchitis,may_treat,matched
+sulfamethoxazole / trimethoprim,10831,D002694,Chlamydiaceae Infections,may_treat,matched
+sulfamethoxazole / trimethoprim,10831,D004756,Enterobacteriaceae Infections,may_treat,matched
+sulfamethoxazole / trimethoprim,10831,D004927,Escherichia coli Infections,may_treat,matched
+sulfamethoxazole / trimethoprim,10831,D007710,Klebsiella Infections,may_treat,matched
+sulfamethoxazole / trimethoprim,10831,D009617,Nocardia Infections,may_treat,matched
+sulfamethoxazole / trimethoprim,10831,D010033,Otitis Media,may_treat,matched
+sulfamethoxazole / trimethoprim,10831,D011020,"Pneumonia, Pneumocystis",may_treat,matched
+sulfamethoxazole / trimethoprim,10831,D011512,Proteus Infections,may_treat,matched
+sulfamethoxazole / trimethoprim,10831,D013203,Staphylococcal Infections,may_treat,matched
+sulfamethoxazole / trimethoprim,10831,D014123,Toxoplasmosis,may_treat,matched
+sulfamethoxazole / trimethoprim,10831,D014552,Urinary Tract Infections,may_treat,matched
+sulfamethoxazole / trimethoprim,10831,D015818,"Eye Infections, Bacterial",may_treat,matched
+sulfamethoxazole / trimethoprim,10831,D017088,AIDS-Related Opportunistic Infections,may_treat,matched
+sulfamethoxazole / trimethoprim,10831,D029481,"Bronchitis, Chronic",may_treat,matched
+sulfasalazine,9524,D001171,"Arthritis, Juvenile",may_treat,matched
+sulfasalazine,9524,D001172,"Arthritis, Rheumatoid",may_treat,matched
+sulfasalazine,9524,D003093,"Colitis, Ulcerative",may_treat,matched
+tacrolimus,42316,D003876,"Dermatitis, Atopic",may_treat,matched
+tacrolimus,42316,D006086,Graft vs Host Disease,may_prevent,matched
+tacrolimus,42316,D006086,Graft vs Host Disease,may_treat,matched
+tafenoquine,2054023,D008288,Malaria,may_prevent,matched
+tafenoquine,2054023,D008288,Malaria,may_treat,matched
+tamoxifen,10324,D001943,Breast Neoplasms,may_treat,matched
+tamoxifen,10324,D006177,Gynecomastia,may_treat,matched
+tamoxifen,10324,D010190,Pancreatic Neoplasms,may_treat,matched
+tamoxifen,10324,D011629,"Puberty, Precocious",may_treat,matched
+tamoxifen,10324,D018270,"Carcinoma, Ductal, Breast",may_prevent,matched
+tamsulosin,77492,D011470,Prostatic Hyperplasia,may_treat,matched
+tegafur,4582,,,,no_relation
+tenoxicam,37790,,,,no_relation
+tetrabenazine,10390,D006816,Huntington Disease,may_treat,matched
+tetrabenazine,10390,D006948,Hyperkinesis,may_treat,matched
+thioguanine,10485,D011565,Psoriasis,may_treat,matched
+thioguanine,10485,D015464,"Leukemia, Myelogenous, Chronic, BCR-ABL Positive",may_treat,matched
+thioguanine,10485,D015467,"Leukemia, Neutrophilic, Chronic",may_treat,matched
+thioguanine,10485,D015471,"Leukemia, Basophilic, Acute",may_treat,matched
+thioguanine,10485,D015472,"Leukemia, Eosinophilic, Acute",may_treat,matched
+thioridazine,10502,D011618,Psychotic Disorders,may_treat,matched
+thioridazine,10502,D012559,Schizophrenia,may_treat,matched
+tobramycin,10627,D001850,"Bone Diseases, Infectious",may_treat,matched
+tobramycin,10627,D002494,Central Nervous System Infections,may_treat,matched
+tobramycin,10627,D011552,Pseudomonas Infections,may_treat,matched
+tobramycin,10627,D012141,Respiratory Tract Infections,may_treat,matched
+tobramycin,10627,D012874,"Skin Diseases, Infectious",may_treat,matched
+tobramycin,10627,D013203,Staphylococcal Infections,may_treat,matched
+tobramycin,10627,D014552,Urinary Tract Infections,may_treat,matched
+tobramycin,10627,D015818,"Eye Infections, Bacterial",may_treat,matched
+tobramycin,10627,D018805,Sepsis,may_treat,matched
+tobramycin,10627,D059413,Intraabdominal Infections,may_treat,matched
+tolazamide,10633,D003924,"Diabetes Mellitus, Type 2",may_treat,matched
+tolbutamide,10635,D003924,"Diabetes Mellitus, Type 2",may_treat,matched
+tolterodine,119565,D001745,Urinary Bladder Diseases,may_treat,matched
+tolterodine,119565,D014549,Urinary Incontinence,may_treat,matched
+toluidine blue,10638,,,,no_relation
+tramadol,10689,D010146,Pain,may_treat,matched
+trimipramine,10834,D003866,Depressive Disorder,may_treat,matched
+tropisetron,27392,,,,no_relation
+valbenazine,1918219,D000071057,Tardive Dyskinesia,may_treat,matched
+venlafaxine,39786,D001008,Anxiety Disorders,may_treat,matched
+venlafaxine,39786,D001289,Attention Deficit Disorder with Hyperactivity,may_treat,matched
+venlafaxine,39786,D001321,Autistic Disorder,may_treat,matched
+venlafaxine,39786,D003866,Depressive Disorder,may_treat,matched
+venlafaxine,39786,D009771,Obsessive-Compulsive Disorder,may_treat,matched
+venlafaxine,39786,D010146,Pain,may_treat,matched
+venlafaxine,39786,D015673,"Fatigue Syndrome, Chronic",may_treat,matched
+viloxazine,11196,D003863,Depression,may_treat,matched
+voriconazole,121243,D001228,Aspergillosis,may_treat,matched
+voriconazole,121243,D002177,Candidiasis,may_treat,matched
+voriconazole,121243,D060585,Fusariosis,may_treat,matched
+vortioxetine,1455099,D003865,Major Depressive Disorder,may_treat,matched
+warfarin,11289,D001281,Atrial Fibrillation,may_prevent,matched
+warfarin,11289,D001281,Atrial Fibrillation,may_treat,matched
+warfarin,11289,D002546,"Ischemic Attack, Transient",may_prevent,matched
+warfarin,11289,D003328,Coronary Thrombosis,may_prevent,matched
+warfarin,11289,D009203,Myocardial Infarction,may_prevent,matched
+warfarin,11289,D011183,Postoperative Complications,may_prevent,matched
+warfarin,11289,D011183,Postoperative Complications,may_treat,matched
+warfarin,11289,D011655,Pulmonary Embolism,may_prevent,matched
+warfarin,11289,D011655,Pulmonary Embolism,may_treat,matched
+warfarin,11289,D013923,Thromboembolism,may_prevent,matched
+warfarin,11289,D013923,Thromboembolism,may_treat,matched
+warfarin,11289,D013924,Thrombophlebitis,may_treat,matched
+warfarin,11289,D020246,Venous Thrombosis,may_prevent,matched
+warfarin,11289,D020521,Stroke,may_prevent,matched
+warfarin,11289,D020521,Stroke,may_treat,matched
+zuclopenthixol,114176,,,,no_relation
