@@ -1,21 +1,21 @@
-생물학공용DB를 이용한 데이터프로세싱 파이썬 프로젝트 레포지토리입니다
+# 공DB 프로젝트 · 질환별 약물유전체 보고서
 
-각자 ai를 이 레포지토리에 연결하셔서 수정해서 push해달라고 하면 편할 것 같습니다
+PharmCAT `report.json`의 개인별 유전형·표현형과 약물 권고를 RxClass 관련 질환으로 묶고, 심평원 자료에서 확인한 한글 성분명과 국내 제품명을 함께 보여주는 Python 프로젝트입니다. 권고마다 출처, 강도, 적용 상황과 대체약 정보를 보존합니다.
 
-일단은 질병-약물 ->임상시험 집단 검색기로 맞추어 놓았으나,
+## 팀원 시작 방법
 
-세부적인 기능을 더 생각하거나 바뀌는대로 기능 class화하면 될 것 같습니다!
+이 저장소를 개발 도구에서 열고 AI에게 아래에서 **자기 역할 한 줄만** 입력하세요. 브라우저에서도 [GitHub Codespaces](https://github.com/codespaces/new/akamanba/gongdb-project)로 열 수 있습니다.
 
-## 브라우저에서 실행하기
+| AI에 입력 | 담당 |
+|---|---|
+| `A 시작해` | PharmCAT JSON을 읽고 국내 제품·권고를 질환별로 출력 |
+| `B 시작해` | PharmCAT 약물에 RxClass 치료·예방 관련 질환을 연결 |
+| `C 시작해` | PharmCAT 약물에 심평원 한글 성분명·국내 제품을 연결 |
 
-1. 저장소에 접근할 수 있는 GitHub 계정으로 로그인하고 [공DB 프로젝트의 Codespace 생성 화면](https://github.com/codespaces/new/akamanba/gongdb-project)을 엽니다.
-2. 브랜치로 `main`을 선택하고 **Create codespace**를 누릅니다.
-3. 브라우저에 VS Code가 열리면 아래쪽 터미널에서 다음 명령을 실행합니다. 터미널이 보이지 않으면 **Terminal → New Terminal**을 선택합니다.
+역할별 담당 파일, 공통 CSV 헤더, 공개 샘플과 완성 예시는 [AGENT.md](./AGENT.md)에 있습니다. 저장소 지침을 자동으로 읽지 않는 AI에는 새 대화의 첫 메시지에 `루트 AGENT.md를 읽고 A 시작해`처럼 말하면 됩니다.
 
-   ```bash
-   python main.py
-   ```
+각자 역할 브랜치에 push하고 `main`으로 Pull Request를 엽니다. 세 모듈을 합친 뒤 공개 샘플과 매핑 표로 실행하는 명령은 아래와 같습니다.
 
-4. 질환명을 묻는 메시지가 뜨면 예를 들어 `asthma`를 입력하고 Enter를 누릅니다. 이어서 약물 목록에서 번호를 고르고 나이를 입력하면 관련 임상시험 검색 결과가 표시됩니다.
-
-`main.py`가 같은 폴더의 `search_config.py`를 자동으로 불러옵니다. 검색 결과를 확인하려면 외부 데이터베이스에 연결할 수 있어야 합니다.
+```bash
+python main.py --report sample.report.json --data-dir data
+```
