@@ -1,0 +1,126 @@
+"""C 역할 시험 — 인터넷 없이 결과 줄 만들기를 확인한다."""
+
+import os
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+import hira_mapping
+
+
+def product(name, ingredient, edi, item_seq="1"):
+    """시험용 품목 하나를 만든다."""
+    return {"ITEM_SEQ": item_seq, "ITEM_NAME": name,
+            "ITEM_INGR_NAME": ingredient, "EDI_CODE": edi}
+
+
+class TestName(unittest.TestCase):
+    def test_search_name(self):
+        """검색어는 낱말마다 첫 글자가 대문자가 되어야 한다."""
+        self.assertEqual(hira_mapping.search_name("clopidogrel"), "Clopidogrel")
+        self.assertEqual(hira_mapping.search_name("methylene blue"), "Methylene Blue")
+
+    def test_search_name_cuts_extra(self):
+        """괄호, 쉼표, 빗금 뒤는 검색어에서 뺀다."""
+        self.assertEqual(
+            hira_mapping.search_name("ascorbic acid (vitamin c), plain"), "Ascorbic Acid")
+        self.assertEqual(hira_mapping.search_name("fluoxetine / olanzapine"), "Fluoxetine")
+
+    def test_clean_ingredient_ko(self):
+        """한글 성분명 앞의 코드를 떼어낸다."""
+        self.assertEqual(
+            hira_mapping.clean_ingredient_ko("[M250541]클로피도그렐황산염"), "클로피도그렐황산염")
+
+    def test_clean_ingredient_ko_combination(self):
+        """성분이 여러 개면 모두 남기고 코드만 떼어낸다."""
+        self.assertEqual(
+            hira_mapping.clean_ingredient_ko("주석산에피네프린|[M098432]아티카인염산염"),
+            "주석산에피네프린 + 아티카인염산염")
+
+    def test_first_edi_code(self):
+        """보험코드가 여러 개면 첫 번째만 쓴다."""
+        self.assertEqual(hira_mapping.first_edi_code("644902212,644902220"), "644902212")
+        self.assertEqual(hira_mapping.first_edi_code(""), "")
+
+
+class TestComposition(unittest.TestCase):
+    def test_single_ingredient(self):
+        """단일 성분 약은 성분이 하나인 제품과 연결된다."""
+        self.assertTrue(
+            hira_mapping.same_composition("clopidogrel", "Clopidogrel Bisulfate"))
+
+    def test_same_name_twice(self):
+        """같은 성분이 두 번 적힌 제품도 단일 성분으로 본다."""
+        self.assertTrue(
+            hira_mapping.same_composition("warfarin", "Warfarin Sodium/Warfarin Sodium"))
+
+    def test_unspecified_combination(self):
+        """성분이 적혀 있지 않은 combinations 항목은 연결하지 않는다."""
+        self.assertFalse(hira_mapping.same_composition(
+            "ascorbic acid (vitamin c), combinations", "Ascorbic Acid"))
+
+    def test_combination_is_excluded(self):
+        """단일 성분 약에 복합제를 연결하지 않는다."""
+        self.assertFalse(
+            hira_mapping.same_composition("clopidogrel", "Aspirin/Clopidogrel Bisulfate"))
+
+
+class TestRows(unittest.TestCase):
+    def test_duplicate_product_code(self):
+        """포장만 다른 같은 제품코드는 한 줄만 남는다."""
+        products = [product("가나정", "Clopidogrel Bisulfate", "001"),
+                    product("가나정 30포", "Clopidogrel Bisulfate", "001"),
+                    product("다라정", "Clopidogrel Bisulfate", "002")]
+        rows = hira_mapping.build_rows("clopidogrel", "clopidogrel", products, "클로피도그렐")
+        codes = []
+        for row in rows:
+            codes.append(row["product_code"])
+        self.assertEqual(codes, ["001", "002"])
+        self.assertEqual(rows[0]["ingredient_ko"], "클로피도그렐")
+        self.assertEqual(rows[0]["status"], "matched")
+
+    def test_no_match(self):
+        """품목을 못 찾으면 상태 한 줄만 남긴다."""
+        rows = hira_mapping.build_rows("example", "example", [], "")
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["status"], "no_match")
+        self.assertEqual(rows[0]["product_code"], "")
+
+    def test_ambiguous(self):
+        """품목은 있는데 성분 구성이 맞지 않으면 ambiguous 로 둔다."""
+        products = [product("복합정", "Aspirin/Clopidogrel Bisulfate", "003")]
+        rows = hira_mapping.build_rows("clopidogrel", "clopidogrel", products, "")
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["status"], "ambiguous")
+
+    def test_missing_edi_code(self):
+        """보험코드가 없는 품목(수출용 등)은 연결하지 못한 것으로 둔다."""
+        products = [product("수출용정", "Clopidogrel Bisulfate", "")]
+        rows = hira_mapping.build_rows("clopidogrel", "clopidogrel", products, "")
+        self.assertEqual(rows[0]["status"], "no_match")
+
+
+class TestFile(unittest.TestCase):
+    def test_read_and_write(self):
+        """목록을 읽고 결과를 저장하는 과정을 확인한다."""
+        folder = tempfile.mkdtemp()
+        catalog = os.path.join(folder, "drug_catalog.csv")
+        with open(catalog, "w", encoding="utf-8", newline="") as file:
+            file.write("drug_key,pharmcat_name\nclopidogrel,clopidogrel\n")
+        drugs = hira_mapping.read_catalog(catalog)
+        self.assertEqual(drugs, [("clopidogrel", "clopidogrel")])
+
+        out = os.path.join(folder, "drug_products_kr.csv")
+        hira_mapping.write_products(out, [
+            {"drug_key": "clopidogrel", "product_code": "001", "ingredient_ko": "클로피도그렐",
+             "product_name_ko": "가나정", "status": "matched"}])
+        with open(out, encoding="utf-8") as file:
+            text = file.read()
+        self.assertIn("drug_key,product_code,ingredient_ko,product_name_ko,status", text)
+        self.assertIn("클로피도그렐", text)
+
+
+if __name__ == "__main__":
+    unittest.main()
