@@ -5,6 +5,8 @@ from __future__ import annotations
 import argparse
 from collections import defaultdict
 import csv
+import sys
+import report_menu as menu
 from dataclasses import dataclass, field
 from html.parser import HTMLParser
 from pathlib import Path
@@ -143,13 +145,12 @@ def annotation_lines(annotation, source_notes):
     return lines
 
 
-def source_lines(source, entry):
+def source_lines(source, entry, include_references=True):
     lines = [f"    출처  {source}"]
     notes = message_texts(entry.get("messages"))
     guidelines = objects(entry, "guidelines")
     if not guidelines:
         lines.append("      [해당 권고 데이터 없음]")
-    printed_urls = set()
     for guideline in guidelines:
         name = guideline.get("name") or guideline.get("id")
         if name:
@@ -159,6 +160,17 @@ def source_lines(source, entry):
             lines.append("      [해당 권고 데이터 없음]")
         for annotation in annotations:
             lines.extend(annotation_lines(annotation, notes))
+    if include_references:
+        lines.extend(reference_lines(entry))
+    for note in notes:
+        lines.append("      약물 안내  " + note)
+    return lines
+
+
+def reference_lines(entry):
+    lines = []
+    printed_urls = set()
+    for guideline in objects(entry, "guidelines"):
         url = guideline.get("url")
         if url:
             lines.append("      근거  " + url)
@@ -177,8 +189,6 @@ def source_lines(source, entry):
             printed_urls.add(url)
         elif title and not url:
             lines.append("      참고문헌  " + title)
-    for note in notes:
-        lines.append("      약물 안내  " + note)
     return lines
 
 
@@ -211,14 +221,23 @@ class Disease:
     drugs: dict[str, set[str]] = field(default_factory=dict)
 
 
-def render_report(report: Report, data_dir: Path, disease: str | None = None) -> str:
+@dataclass
+class ReportIndex:
+    groups: dict
+    products: dict
+    unmapped: dict
+    names: dict
+    calls_by_gene: dict
+    calls_by_drug: dict
+
+
+def index_report(report: Report, data_dir: Path) -> ReportIndex:
     diseases = read_mapping(data_dir / "drug_diseases.csv", DISEASE_HEADER,
                             ("disease_id", "disease_name", "rxcui"))
     products = read_mapping(data_dir / "drug_products_kr.csv", PRODUCT_HEADER,
                             ("product_code", "product_name_ko"))
     groups: dict[str, Disease] = {}
     unmapped = {}
-    blocks = {}
     names = {}
     calls_by_gene = {}
     calls_by_drug = defaultdict(list)
@@ -231,7 +250,6 @@ def render_report(report: Report, data_dir: Path, disease: str | None = None) ->
 
     for key, sources in report.drugs.items():
         names[key] = next(iter(sources.values())).get("name") or key
-        blocks[key] = drug_lines(sources, products.get(key), calls_by_drug[key])
         rows = diseases.get(key)
         if not rows or rows[0]["status"] != "matched":
             unmapped[key] = missing_reason(rows)
@@ -242,6 +260,16 @@ def render_report(report: Report, data_dir: Path, disease: str | None = None) ->
                 raise ValueError(f"{row['disease_id']}: 같은 질환 ID의 명칭이 다릅니다.")
             group.drugs.setdefault(key, set()).add(row["relation"])
 
+    return ReportIndex(groups, products, unmapped, names, calls_by_gene, calls_by_drug)
+
+
+def render_report(report: Report, data_dir: Path, disease: str | None = None) -> str:
+    index = index_report(report, data_dir)
+    groups, unmapped, names = index.groups, index.unmapped, index.names
+    calls_by_gene = index.calls_by_gene
+    blocks = {key: drug_lines(sources, index.products.get(key), index.calls_by_drug[key])
+              for key, sources in report.drugs.items()}
+    translations = menu.disease_names() if disease else {}
     lines = [f"PharmCAT {report.pharmcat_version or UNKNOWN} | 데이터 {report.data_version or UNKNOWN}"]
     if disease is None:
         lines.append("\n개인 유전형·표현형")
@@ -251,7 +279,7 @@ def render_report(report: Report, data_dir: Path, disease: str | None = None) ->
     selected = disease.strip().casefold() if disease is not None else None
     found = False
     for identifier, group in sorted(groups.items(), key=lambda item: (item[1].name.casefold(), item[0])):
-        if selected is not None and selected not in (identifier.casefold(), group.name.casefold()):
+        if selected is not None and not menu.matches(selected, identifier, group.name, translations):
             continue
         found = True
         lines.append(f"\n{group.name} ({identifier})")
@@ -269,14 +297,104 @@ def render_report(report: Report, data_dir: Path, disease: str | None = None) ->
     return "\n".join(lines)
 
 
+def product_summary(rows):
+    if not rows:
+        return "국내 제품 연결 미확정 · 매핑 표에 이 약물 행이 없음", []
+    status = rows[0]["status"]
+    if status != "matched":
+        reason = {
+            "ambiguous": "성분 구성 또는 제품코드 대조 미확정",
+            "no_match": "조회 자료에서 연결 가능한 국내 제품코드를 찾지 못함",
+            "error": "제품 정보 조회 또는 처리 실패",
+        }[status]
+        return "국내 제품 연결 미확정 · " + reason, []
+    unique = {row["product_code"]: row for row in rows}
+    products = sorted(unique.values(), key=lambda r: (r["product_name_ko"], r["product_code"]))
+    ingredients = sorted({r["ingredient_ko"] for r in products if r["ingredient_ko"]})
+    summary = f"국내 제품 {len(products)}개"
+    if ingredients:
+        summary += " · " + ", ".join(ingredients)
+    return summary, products
+
+
+def browse_group(report, index, identifier, translations):
+    group = index.groups[identifier]
+    keys = sorted(group.drugs)
+    print("\n" + "═" * 48)
+    print(menu.disease_label(identifier, index.groups, translations))
+    print(f"PharmCAT {report.pharmcat_version} · 데이터 {report.data_version} · 약물 {len(keys)}개")
+    for n, key in enumerate(keys, 1):
+        relations = ", ".join(label for rel, label in RELATIONS.items() if rel in group.drugs[key])
+        print("\n" + "─" * 48)
+        print(f"[{n}] {index.names[key]}  ·  {relations}")
+        print("    " + product_summary(index.products.get(key))[0])
+        for call in index.calls_by_drug[key]:
+            print("    개인 결과  " + call)
+        for source, entry in report.drugs[key].items():
+            print()
+            print("\n".join(source_lines(source, entry, include_references=False)))
+
+    while True:
+        mode = menu.choose("상세 보기", ["국내 제품 보기", "근거·참고문헌 보기"], "질환 선택")
+        if mode is None:
+            return
+        drug = menu.choose("약물 선택", [index.names[k] for k in keys])
+        if drug is None:
+            continue
+        key = keys[drug]
+        if mode == 0:
+            summary, products = product_summary(index.products.get(key))
+            lines = [f"{r['product_name_ko']}  ·  {r['product_code']}  ·  {r['ingredient_ko'] or UNKNOWN}"
+                     for r in products]
+            title = f"{index.names[key]} · {summary}"
+        else:
+            title = f"{index.names[key]} · 근거·참고문헌"
+            lines = []
+            for source, entry in report.drugs[key].items():
+                refs = reference_lines(entry)
+                if refs:
+                    lines.extend([f"\n[{source}]", *(r.strip() for r in refs)])
+        menu.show_pages(title, lines)
+
+
+def interactive(data_dir):
+    translations = menu.disease_names()
+    while True:
+        path = menu.select_input(Path.cwd())
+        if path is None:
+            return
+        try:
+            report = read_report(path)
+        except (OSError, ValueError) as exc:
+            print(f"보고서를 열 수 없습니다: {exc}")
+            continue
+        index = index_report(report, data_dir)
+        if not index.groups:
+            print("이 보고서에 연결된 질환이 없습니다.")
+            continue
+        while True:
+            identifier = menu.select_disease(index.groups, translations)
+            if identifier is None:
+                break
+            browse_group(report, index, identifier, translations)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="PharmCAT 개인별 질환·약물 보고서")
-    parser.add_argument("--report", required=True, type=Path, help="PharmCAT *.report.json")
+    parser.add_argument("--report", type=Path, help="PharmCAT *.report.json")
     parser.add_argument("--data-dir", default=Path("data"), type=Path, help="B·C 매핑 CSV 폴더")
     parser.add_argument("--disease", help="RxClass 질환 ID 또는 질환명으로 결과를 선택")
     args = parser.parse_args()
+    if args.disease and not args.report:
+        parser.error("--disease 사용 시 --report가 필요합니다.")
     try:
+        if args.report is None:
+            interactive(args.data_dir)
+            return
         result = render_report(read_report(args.report), args.data_dir, args.disease)
+    except (EOFError, KeyboardInterrupt):
+        print("\n종료합니다.", file=sys.stderr)
+        return
     except (OSError, ValueError, csv.Error) as exc:
         parser.exit(1, f"보고서 생성 실패: {exc}\n")
     print(result)

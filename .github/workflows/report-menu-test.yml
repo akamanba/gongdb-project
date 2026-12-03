@@ -1,0 +1,38 @@
+name: Test report menu
+on:
+  pull_request:
+    paths:
+      - 'main.py'
+      - 'report_menu.py'
+      - 'pharmcat_reader.py'
+      - 'data/*.csv'
+      - 'tests/test_a_menu.py'
+      - '.github/workflows/report-menu-test.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  menu:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Run the offline tests
+        run: python -m unittest discover -s tests
+      - name: Select the official VCF and compare drugs in Korean
+        run: |
+          printf '%s\n' 2 1 1 '고콜레스테롤혈증' 1 0 0 0 | python main.py > "$RUNNER_TEMP/menu.txt"
+          grep -Fq 'D006937' "$RUNNER_TEMP/menu.txt"
+          grep -Fq 'rosuvastatin' "$RUNNER_TEMP/menu.txt"
+          grep -Fq '[권고 원문]' "$RUNNER_TEMP/menu.txt"
+          grep -Fq '국내 제품 연결 미확정' "$RUNNER_TEMP/menu.txt"
+          grep -Fq '상세 보기' "$RUNNER_TEMP/menu.txt"
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report, = Path("demo/runs").rglob("*.report.json")
+          assert json.loads(report.read_text())["pharmcatVersion"].lstrip("v") == "3.4.0"
+          PY
