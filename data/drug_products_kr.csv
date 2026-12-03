@@ -1,4 +1,4 @@
-drug_key,product_code,ingredient_ko,product_name_ko,status
+﻿drug_key,product_code,ingredient_ko,product_name_ko,status
 "ascorbic acid (vitamin c), combinations",,,,ambiguous
 "ascorbic acid (vitamin c), plain",645100733,아스코르브산,대한아스코르브산주사액,matched
 "ascorbic acid (vitamin c), plain",650500621,아스코르브산,제일제약아스코르브산주사액5%,matched
