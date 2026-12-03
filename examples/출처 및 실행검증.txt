@@ -1,0 +1,6 @@
+﻿검증 커밋 5ebaa74096c2b042b7a2d29c28983006c294588b 파일명은 공식 배포 태그입니다. example과 example2의 버전별 스냅샷입니다.
+v3.2.0.example.report.json | 종료코드 0 | 출력 24013줄 | https://github.com/PharmGKB/PharmCAT/blob/v3.2.0/docs/examples/pharmcat.example.report.json
+v3.3.0.example.report.json | 종료코드 0 | 출력 24078줄 | https://github.com/PharmGKB/PharmCAT/blob/v3.3.0/docs/examples/pharmcat.example.report.json
+v3.3.0.example2.report.json | 종료코드 0 | 출력 23491줄 | https://github.com/PharmGKB/PharmCAT/blob/v3.3.0/docs/examples/pharmcat.example2.report.json
+v3.4.0.example.report.json | 종료코드 0 | 출력 24078줄 | https://github.com/PharmGKB/PharmCAT/blob/v3.4.0/docs/examples/pharmcat.example.report.json
+v3.4.0.example2.report.json | 종료코드 0 | 출력 23491줄 | https://github.com/PharmGKB/PharmCAT/blob/v3.4.0/docs/examples/pharmcat.example2.report.json
