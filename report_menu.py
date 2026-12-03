@@ -91,11 +91,6 @@ def select_input(root):
             return None
         if mode == 0:
             paths = discover(root, ".report.json")
-            # The shared sample folder is alongside 코드 in the local workspace.
-            project = Path(__file__).resolve().parent
-            examples = project.parent.parent / "Pharmcat report 예시파일"
-            if project.parent.name == "코드" and examples.is_dir():
-                paths = sorted(set(paths).union(discover(examples, ".report.json")))
             if not paths:
                 print("프로젝트 폴더에 *.report.json을 넣거나 VCF 분석을 선택하세요.")
                 continue
@@ -112,8 +107,7 @@ def select_input(root):
                 continue
             if len(paths) == 1:
                 return paths[0]
-        labels = [str(p.relative_to(root)) if p.is_relative_to(root) else f"{p.parent.name}/{p.name}" for p in paths]
-        index = choose("열 보고서", labels)
+        index = choose("열 보고서", [str(p.relative_to(root)) for p in paths])
         if index is not None:
             return paths[index]
 
