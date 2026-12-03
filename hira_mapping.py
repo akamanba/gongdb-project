@@ -8,7 +8,9 @@
     심평원 약가기준정보          보험코드로 심평원 제품코드와 일반명코드를 확인한다
     심평원 의약품성분약효정보    일반명코드로 심평원이 쓰는 영문 일반명을 확인한다
 
-인증키는 환경변수에서 읽는다. 키 값은 코드나 로그에 남기지 않는다.
+인증키는 환경변수가 있으면 그것을, 없으면 read_keys() 의 기본 키를 쓴다.
+아무 설정 없이도 실행되도록 수업 제출용 키를 코드에 두었다.
+자기 키로 돌리려면 아래 환경변수를 설정한다.
     MFDS_SERVICE_KEY   식약처
     HIRA_SERVICE_KEY   심평원
 """
@@ -338,7 +340,8 @@ def read_catalog(path):
 
 def write_products(path, rows):
     """결과를 CSV 로 저장한다."""
-    with open(path, "w", newline="", encoding="utf-8") as file:
+    # utf-8-sig 로 저장하면 엑셀에서 더블클릭으로 열어도 한글이 깨지지 않는다
+    with open(path, "w", newline="", encoding="utf-8-sig") as file:
         writer = csv.DictWriter(file, fieldnames=HEADER)
         writer.writeheader()
         writer.writerows(rows)
@@ -365,24 +368,32 @@ def count_status(rows):
     return counts
 
 
-def main():
-    catalog = read_option("--catalog", os.path.join("data", "drug_catalog.csv"))
-    out_dir = read_option("--out-dir", "data")
-    limit = read_option("--limit", "")          # 시험할 때 앞의 몇 개만 조회
+def read_keys():
+    """인증키 두 개를 읽는다.
 
-    mfds_key = os.environ.get("MFDS_SERVICE_KEY", "")
-    hira_key = os.environ.get("HIRA_SERVICE_KEY", "")
-    if not mfds_key or not hira_key:
-        print("환경변수 MFDS_SERVICE_KEY 와 HIRA_SERVICE_KEY 를 설정해 주세요.")
-        return
-    if not os.path.exists(catalog):
-        print("약물 목록 파일이 없습니다: " + catalog)
-        print("먼저 python pharmcat_reader.py --build-catalog --out-dir data 를 실행하세요.")
-        return
+    환경변수가 있으면 그것을 쓰고, 없으면 아래 기본 키를 쓴다.
+    그래서 받는 사람이 아무 설정을 하지 않아도 그대로 실행된다.
+    자기 키로 돌리려면 환경변수 MFDS_SERVICE_KEY, HIRA_SERVICE_KEY 를 설정한다.
+    """
+    basic = "3319b7c5a69149680f4627dfb10acd5b4c3ddc5f1853b2b92238e2a14eed3a31"
+    return (os.environ.get("MFDS_SERVICE_KEY", basic),
+            os.environ.get("HIRA_SERVICE_KEY", basic))
 
+
+def build_products_csv(catalog, out_dir, mfds_key, hira_key, limit=0):
+    """약물 목록을 읽어 API 로 조회하고 CSV 를 만든 뒤 저장한 경로를 돌려준다.
+
+    main.py 에서 표가 아직 없을 때 이 함수를 불러 자료를 직접 만들 수 있다.
+        import hira_mapping
+        mfds_key, hira_key = hira_mapping.read_keys()
+        hira_mapping.build_products_csv("data/drug_catalog.csv", "data",
+                                        mfds_key, hira_key)
+
+    limit 에 0 보다 큰 수를 주면 앞의 그 개수만 조회한다(발표·시험용).
+    """
     drugs = read_catalog(catalog)
-    if limit.isdigit():
-        drugs = drugs[:int(limit)]
+    if limit > 0:
+        drugs = drugs[:limit]
     print("약물 " + str(len(drugs)) + "개를 국내 제품에 연결합니다.")
 
     rows = []
@@ -394,8 +405,31 @@ def main():
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "drug_products_kr.csv")
     write_products(path, rows)
-    print("\n" + path + " 에 " + str(len(rows)) + "줄을 저장했습니다.")
+    print("")
+    print(path + " 에 " + str(len(rows)) + "줄을 저장했습니다.")
     print("상태별 약물 수: " + str(count_status(rows)))
+    return path
+
+
+def main():
+    catalog = read_option("--catalog", os.path.join("data", "drug_catalog.csv"))
+    out_dir = read_option("--out-dir", "data")
+    limit = read_option("--limit", "")          # 시험할 때 앞의 몇 개만 조회
+
+    mfds_key, hira_key = read_keys()
+    if not mfds_key or not hira_key:
+        print("환경변수 MFDS_SERVICE_KEY 와 HIRA_SERVICE_KEY 를 설정해 주세요.")
+        return
+    if not os.path.exists(catalog):
+        print("약물 목록 파일이 없습니다: " + catalog)
+        print("먼저 python pharmcat_reader.py --build-catalog --out-dir data 를 실행하세요.")
+        return
+
+    count = 0
+    if limit.isdigit():
+        count = int(limit)
+    build_products_csv(catalog, out_dir, mfds_key, hira_key, count)
+
 
 
 if __name__ == "__main__":
