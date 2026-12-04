@@ -26,7 +26,7 @@ jobs:
         run: python -m unittest discover -s tests
       - name: Select the official VCF and compare drugs in Korean
         run: |
-          printf '%s\n' 2 1 1 '고콜레스테롤혈증' 1 0 0 0 | python main.py > "$RUNNER_TEMP/menu.txt"
+          printf '%s\n' 2 1 1 0 2 1 '고콜레스테롤혈증' 1 0 0 0 0 | python main.py > "$RUNNER_TEMP/menu.txt"
           python - <<'PY'
           import json
           import os
@@ -34,10 +34,15 @@ jobs:
 
           menu = (Path(os.environ["RUNNER_TEMP"]) / "menu.txt").read_text(encoding="utf-8")
           for expected in (
-              "D006937", "rosuvastatin", "내 유전자 결과", "적용 상황별 약물 권고",
+              "주의·조정 권고가 있는 약물", "원문에 명시된 적용 조건", "D006937", "rosuvastatin", "내 유전자 결과", "적용 상황별 약물 권고",
               "권고 강도", "국내 제품 연결 미확정", "영문 원문·문헌 보기", "국내 제품 보기",
           ):
               assert expected in menu, f"메뉴 출력에서 찾지 못함: {expected}"
+
+          action_view = menu.split("원문에 명시된 적용 조건", 1)[1].split("0. 결과 보기", 1)[0]
+          assert any(f"[{tag}" in action_view for tag in ("용량 조정", "추가 모니터링", "대체약 고려",
+                                                          "금기", "사용 회피", "사용 비권고",
+                                                          "회피 고려", "병용 금기")), action_view
 
           report, = Path("demo/runs").rglob("*.report.json")
           data = json.loads(report.read_text())
