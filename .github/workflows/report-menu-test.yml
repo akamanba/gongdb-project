@@ -4,9 +4,11 @@ on:
     paths:
       - 'main.py'
       - 'report_menu.py'
+      - 'report_ko.py'
+      - 'data/recommendations_ko.json'
       - 'pharmcat_reader.py'
       - 'data/*.csv'
-      - 'tests/test_a_menu.py'
+      - 'tests/test_a_*.py'
       - '.github/workflows/report-menu-test.yml'
 
 permissions:
@@ -25,14 +27,30 @@ jobs:
       - name: Select the official VCF and compare drugs in Korean
         run: |
           printf '%s\n' 2 1 1 '고콜레스테롤혈증' 1 0 0 0 | python main.py > "$RUNNER_TEMP/menu.txt"
-          grep -Fq 'D006937' "$RUNNER_TEMP/menu.txt"
-          grep -Fq 'rosuvastatin' "$RUNNER_TEMP/menu.txt"
-          grep -Fq '[권고 원문]' "$RUNNER_TEMP/menu.txt"
-          grep -Fq '국내 제품 연결 미확정' "$RUNNER_TEMP/menu.txt"
-          grep -Fq '상세 보기' "$RUNNER_TEMP/menu.txt"
           python - <<'PY'
           import json
+          import os
           from pathlib import Path
+
+          menu = (Path(os.environ["RUNNER_TEMP"]) / "menu.txt").read_text(encoding="utf-8")
+          for expected in (
+              "D006937", "rosuvastatin", "내 유전자 결과", "적용 상황별 약물 권고",
+              "권고 강도", "국내 제품 연결 미확정", "영문 원문·문헌 보기", "국내 제품 보기",
+          ):
+              assert expected in menu, f"메뉴 출력에서 찾지 못함: {expected}"
+
           report, = Path("demo/runs").rglob("*.report.json")
-          assert json.loads(report.read_text())["pharmcatVersion"].lstrip("v") == "3.4.0"
+          data = json.loads(report.read_text())
+          assert data["pharmcatVersion"].lstrip("v") == "3.4.0"
+
+          from main import plain_text
+          from report_ko import recommendations
+
+          entries = data["drugs"]["CPIC Guideline Annotation"]["rosuvastatin"]["guidelines"]
+          translations = recommendations()
+          wordings = (plain_text(a.get("drugRecommendation") or "")
+                      for guideline in entries for a in guideline.get("annotations", []))
+          assert any(translations[text] in menu for text in wordings if text in translations), (
+              "로수바스타틴의 CPIC 권고가 한국어로 표시되지 않았습니다."
+          )
           PY

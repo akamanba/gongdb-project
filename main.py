@@ -6,6 +6,7 @@ import argparse
 from collections import defaultdict
 import csv
 import sys
+import report_ko as ko
 import report_menu as menu
 from dataclasses import dataclass, field
 from html.parser import HTMLParser
@@ -108,10 +109,15 @@ def flag_text(value):
     return UNKNOWN
 
 
-def call_text(call, symbol=None):
+def call_text(call, symbol=None, *, korean=False):
     gene = call.get("gene") or symbol or UNKNOWN
-    phenotypes = ", ".join(call.get("phenotypes") or []) or UNKNOWN
-    return f"{gene} {call.get('label') or UNKNOWN} · {phenotypes}"
+    label = call.get("label") or UNKNOWN
+    phenotypes = call.get("phenotypes") or []
+    if korean:
+        label = {"Unknown": "알 수 없음", "Unknown/Unknown": "알 수 없음",
+                 "No Result": "판정 결과 없음"}.get(label, label)
+        phenotypes = [ko.phenotype(value) for value in phenotypes]
+    return f"{gene} {label} · {', '.join(phenotypes) or UNKNOWN}"
 
 
 def annotation_lines(annotation, source_notes):
@@ -231,7 +237,7 @@ class ReportIndex:
     calls_by_drug: dict
 
 
-def index_report(report: Report, data_dir: Path) -> ReportIndex:
+def index_report(report: Report, data_dir: Path, *, korean=False) -> ReportIndex:
     diseases = read_mapping(data_dir / "drug_diseases.csv", DISEASE_HEADER,
                             ("disease_id", "disease_name", "rxcui"))
     products = read_mapping(data_dir / "drug_products_kr.csv", PRODUCT_HEADER,
@@ -242,7 +248,7 @@ def index_report(report: Report, data_dir: Path) -> ReportIndex:
     calls_by_gene = {}
     calls_by_drug = defaultdict(list)
     for symbol, gene in sorted(report.genes.items()):
-        calls = [call_text(call, symbol) for call in objects(gene, "sourceDiplotypes")]
+        calls = [call_text(call, symbol, korean=korean) for call in objects(gene, "sourceDiplotypes")]
         calls_by_gene[symbol] = calls or [f"{symbol} · 원본 유전형 정보 없음"]
         related = {drug_key(item["name"]) for item in objects(gene, "relatedDrugs") if item.get("name")}
         for key in related:
@@ -317,43 +323,95 @@ def product_summary(rows):
     return summary, products
 
 
+def drug_label(name, products):
+    ingredients = sorted({p["ingredient_ko"] for p in products if p["ingredient_ko"]})
+    return f"{', '.join(ingredients)} ({name})" if ingredients else name
+
+
+def korean_source_lines(source, entry):
+    lines = [f"    {ko.SOURCES.get(source, source)}"]
+    guidelines = objects(entry, "guidelines")
+    if not guidelines:
+        lines.append("      [해당 권고 데이터 없음]")
+    for guideline in guidelines:
+        if len(guidelines) > 1 and (guideline.get("name") or guideline.get("id")):
+            lines.append("      " + (guideline.get("name") or guideline["id"]))
+        annotations = objects(guideline, "annotations")
+        if not annotations:
+            lines.append("      [해당 권고 데이터 없음]")
+        for annotation in annotations:
+            situation = annotation.get("population") or "원문에 대상 미표기"
+            strength = annotation.get("classification") or UNKNOWN
+            lines.append(f"      적용 대상  {ko.POPULATIONS.get(situation, situation)}"
+                         f"  |  권고 강도  {ko.CLASSIFICATIONS.get(strength, strength)}")
+            text = plain_text(annotation.get("drugRecommendation") or "")
+            if text:
+                translated = ko.recommendations().get(text)
+                lines.append("        " + (translated or f"[영문 원문] {text}"))
+            elif strength.casefold() == "no recommendation":
+                lines.append("        지침에서 별도 권고를 제시하지 않음")
+            elif entry.get("messages") or annotation.get("messages"):
+                lines.append("        지침·추가 안내 참조 (1번 원문·문헌 보기)")
+            else:
+                lines.append("        권고 문구 없음")
+            for genotype in objects(annotation, "genotypes"):
+                calls = [call_text(call, korean=True) for call in objects(genotype, "diplotypes")]
+                if calls:
+                    lines.append("        연결된 유전형  " + " + ".join(calls))
+            if text and annotation.get("messages"):
+                lines.append("        이 권고에 대한 추가 안내가 있습니다 (1번 원문·문헌 보기).")
+            lines.append("")
+    if entry.get("messages"):
+        lines.append("      약물에 대한 추가 안내가 있습니다 (1번 원문·문헌 보기).")
+    return lines
+
+
 def browse_group(report, index, identifier, translations):
     group = index.groups[identifier]
     keys = sorted(group.drugs)
+    labels = []
     print("\n" + "═" * 48)
     print(menu.disease_label(identifier, index.groups, translations))
     print(f"PharmCAT {report.pharmcat_version} · 데이터 {report.data_version} · 약물 {len(keys)}개")
     for n, key in enumerate(keys, 1):
         relations = ", ".join(label for rel, label in RELATIONS.items() if rel in group.drugs[key])
+        summary, products = product_summary(index.products.get(key))
+        label = drug_label(index.names[key], products)
+        labels.append(label)
         print("\n" + "─" * 48)
-        print(f"[{n}] {index.names[key]}  ·  {relations}")
-        print("    " + product_summary(index.products.get(key))[0])
+        print(f"[{n}] {label}  ·  {relations}")
+        print(f"    국내 제품 {len(products)}개" if products else "    " + summary)
+        print("\n  내 유전자 결과")
         for call in index.calls_by_drug[key]:
-            print("    개인 결과  " + call)
+            print("    " + call)
+        if not index.calls_by_drug[key]:
+            print("    연결된 개인 유전자 결과 없음")
+        print("\n  적용 상황별 약물 권고")
         for source, entry in report.drugs[key].items():
-            print()
-            print("\n".join(source_lines(source, entry, include_references=False)))
+            print("\n".join(korean_source_lines(source, entry)))
 
     while True:
-        mode = menu.choose("상세 보기", ["국내 제품 보기", "근거·참고문헌 보기"], "질환 선택")
+        mode = menu.choose("상세 보기", ["영문 원문·문헌 보기", "국내 제품 보기"], "질환 선택")
         if mode is None:
             return
-        drug = menu.choose("약물 선택", [index.names[k] for k in keys])
+        drug = menu.choose("약물 선택", labels)
         if drug is None:
             continue
         key = keys[drug]
-        if mode == 0:
+        if mode == 1:
             summary, products = product_summary(index.products.get(key))
             lines = [f"{r['product_name_ko']}  ·  {r['product_code']}  ·  {r['ingredient_ko'] or UNKNOWN}"
                      for r in products]
-            title = f"{index.names[key]} · {summary}"
+            title = f"{labels[drug]} · {summary}"
         else:
-            title = f"{index.names[key]} · 근거·참고문헌"
+            title = f"{labels[drug]} · 영문 원문·문헌"
             lines = []
             for source, entry in report.drugs[key].items():
+                lines.extend(source_lines(source, entry, include_references=False))
                 refs = reference_lines(entry)
                 if refs:
-                    lines.extend([f"\n[{source}]", *(r.strip() for r in refs)])
+                    lines.extend(["", "    근거·참고문헌", *refs])
+                lines.append("")
         menu.show_pages(title, lines)
 
 
@@ -368,7 +426,7 @@ def interactive(data_dir):
         except (OSError, ValueError) as exc:
             print(f"보고서를 열 수 없습니다: {exc}")
             continue
-        index = index_report(report, data_dir)
+        index = index_report(report, data_dir, korean=True)
         if not index.groups:
             print("이 보고서에 연결된 질환이 없습니다.")
             continue
