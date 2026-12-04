@@ -60,7 +60,13 @@ def phenotype(value):
 
 
 @lru_cache(maxsize=1)
-def recommendations():
+def recommendation_records():
     path = Path(__file__).resolve().parent / "data" / "recommendations_ko.json"
     with path.open(encoding="utf-8") as handle:
         return json.load(handle)
+
+
+@lru_cache(maxsize=1)
+def recommendations():
+    """Return Korean text keyed by the complete normalized source wording."""
+    return {text: record["ko"] for text, record in recommendation_records().items()}
