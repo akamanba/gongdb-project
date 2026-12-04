@@ -366,6 +366,39 @@ def korean_source_lines(source, entry):
     return lines
 
 
+def show_drug(report, index, key, summary, products):
+    print(f"    국내 제품 {len(products)}개" if products else "    " + summary)
+    print("\n  내 유전자 결과")
+    for call in index.calls_by_drug[key]:
+        print("    " + call)
+    if not index.calls_by_drug[key]:
+        print("    연결된 개인 유전자 결과 없음")
+    print("\n  적용 상황별 약물 권고")
+    for source, entry in report.drugs[key].items():
+        print("\n".join(korean_source_lines(source, entry)))
+
+
+DETAIL_OPTIONS = ["영문 원문·문헌 보기", "국내 제품 보기"]
+
+
+def show_drug_detail(report, index, key, label, mode):
+    if mode == 1:
+        summary, products = product_summary(index.products.get(key))
+        lines = [f"{r['product_name_ko']}  ·  {r['product_code']}  ·  {r['ingredient_ko'] or UNKNOWN}"
+                 for r in products]
+        title = f"{label} · {summary}"
+    else:
+        title = f"{label} · 영문 원문·문헌"
+        lines = []
+        for source, entry in report.drugs[key].items():
+            lines.extend(source_lines(source, entry, include_references=False))
+            refs = reference_lines(entry)
+            if refs:
+                lines.extend(["", "    근거·참고문헌", *refs])
+            lines.append("")
+    menu.show_pages(title, lines)
+
+
 def browse_group(report, index, identifier, translations):
     group = index.groups[identifier]
     keys = sorted(group.drugs)
@@ -380,39 +413,128 @@ def browse_group(report, index, identifier, translations):
         labels.append(label)
         print("\n" + "─" * 48)
         print(f"[{n}] {label}  ·  {relations}")
-        print(f"    국내 제품 {len(products)}개" if products else "    " + summary)
-        print("\n  내 유전자 결과")
-        for call in index.calls_by_drug[key]:
-            print("    " + call)
-        if not index.calls_by_drug[key]:
-            print("    연결된 개인 유전자 결과 없음")
-        print("\n  적용 상황별 약물 권고")
-        for source, entry in report.drugs[key].items():
-            print("\n".join(korean_source_lines(source, entry)))
+        show_drug(report, index, key, summary, products)
 
     while True:
-        mode = menu.choose("상세 보기", ["영문 원문·문헌 보기", "국내 제품 보기"], "질환 선택")
+        mode = menu.choose("상세 보기", DETAIL_OPTIONS, "질환 선택")
         if mode is None:
             return
         drug = menu.choose("약물 선택", labels)
-        if drug is None:
+        if drug is not None:
+            show_drug_detail(report, index, keys[drug], labels[drug], mode)
+
+
+@dataclass
+class DrugReview:
+    actions: list[str] = field(default_factory=list)
+    pending: set[str] = field(default_factory=set)
+
+
+def incomplete_call(call):
+    missing = {"unknown", "no result", "indeterminate"}
+    label = (call.get("label") or "").casefold()
+    return (not label or any(part.strip() in missing for part in label.split("/"))
+            or any(p.casefold() in missing for p in call.get("phenotypes") or []))
+
+
+def classify_annotation(review, annotation, source, records):
+    calls = [call for gt in objects(annotation, "genotypes") for call in objects(gt, "diplotypes")]
+    for call in calls:
+        if incomplete_call(call):
+            review.pending.add(f"{source} · {call.get('gene') or '연결 유전자'} 판정 불완전")
+    text = plain_text(annotation.get("drugRecommendation") or "")
+    if not text:
+        if (annotation.get("classification") or "").casefold() != "no recommendation":
+            review.pending.add(f"{source} · 권고 본문 없음")
+        return
+    record = records.get(text)
+    if record is None or record.get("actions") is None:
+        review.pending.add(f"{source} · 조치 유형 미분류")
+        return
+    if not record["actions"]:
+        return
+    population = annotation.get("population")
+    context = [record["condition"]]
+    if population and population not in ("general", "n/a"):
+        target = ko.POPULATIONS.get(population, population)
+        if target not in context:
+            context.append(target)
+    genes = sorted({call["gene"] for call in calls if call.get("gene")})
+    if genes:
+        context.append("연결 유전자 " + ", ".join(genes))
+    labels = " · ".join(record["actions"])
+    line = f"[{labels}] " + " · ".join([*context, source])
+    if line not in review.actions:
+        review.actions.append(line)
+
+
+def review_drugs(report):
+    records = ko.recommendation_records()
+    reviews = {key: DrugReview() for key in report.drugs}
+    for gene, entry in report.genes.items():
+        calls = objects(entry, "sourceDiplotypes")
+        if not calls or any(incomplete_call(call) for call in calls):
+            for related in objects(entry, "relatedDrugs"):
+                key = drug_key(related.get("name") or "")
+                if key in reviews:
+                    reviews[key].pending.add(f"{gene} 개인 판정 불완전")
+    for key, sources in report.drugs.items():
+        review = reviews[key]
+        for source, entry in sources.items():
+            label = ko.SOURCES.get(source, source)
+            guidelines = objects(entry, "guidelines")
+            if not guidelines:
+                review.pending.add(f"{label} · 권고 데이터 없음")
+            for guideline in guidelines:
+                annotations = objects(guideline, "annotations")
+                if not annotations:
+                    review.pending.add(f"{label} · 해당 지침의 권고 데이터 없음")
+                for annotation in annotations:
+                    classify_annotation(review, annotation, label, records)
+    return reviews
+
+
+def browse_review_drug(report, index, key):
+    summary, products = product_summary(index.products.get(key))
+    label = drug_label(index.names[key], products)
+    print("\n" + label)
+    show_drug(report, index, key, summary, products)
+    while True:
+        mode = menu.choose("상세 보기", DETAIL_OPTIONS, "약물 목록")
+        if mode is None:
+            return
+        show_drug_detail(report, index, key, label, mode)
+
+
+def browse_reviews(report, index):
+    reviews = review_drugs(report)
+    keys = sorted(key for key, row in reviews.items() if row.actions)
+    pending = sorted(key for key, row in reviews.items() if row.pending and not row.actions)
+    names = {key: drug_label(index.names[key], product_summary(index.products.get(key))[1])
+             for key in keys + pending}
+    labels = []
+    for key in keys:
+        lines = [names[key], *reviews[key].actions]
+        if reviews[key].pending:
+            lines.append("추가 확인 필요 · " + " / ".join(sorted(reviews[key].pending)))
+        labels.append("\n     ".join(lines))
+    footer = f"추가 확인 필요만 있는 약물 {len(pending)}개 보기" if pending else None
+    title = (f"주의·조정 권고가 있는 약물 {len(keys)}개 · 추가 확인만 필요한 약물 {len(pending)}개"
+             "\n원문에 명시된 적용 조건을 확인하세요")
+    while True:
+        selected = menu.choose(title, labels, "결과 보기", page_size=5, footer=footer)
+        if selected is None:
+            return
+        if selected < len(keys):
+            browse_review_drug(report, index, keys[selected])
             continue
-        key = keys[drug]
-        if mode == 1:
-            summary, products = product_summary(index.products.get(key))
-            lines = [f"{r['product_name_ko']}  ·  {r['product_code']}  ·  {r['ingredient_ko'] or UNKNOWN}"
-                     for r in products]
-            title = f"{labels[drug]} · {summary}"
-        else:
-            title = f"{labels[drug]} · 영문 원문·문헌"
-            lines = []
-            for source, entry in report.drugs[key].items():
-                lines.extend(source_lines(source, entry, include_references=False))
-                refs = reference_lines(entry)
-                if refs:
-                    lines.extend(["", "    근거·참고문헌", *refs])
-                lines.append("")
-        menu.show_pages(title, lines)
+        pending_labels = [names[key] + "\n     " + " / ".join(sorted(reviews[key].pending))
+                          for key in pending]
+        while True:
+            choice = menu.choose("추가 확인 필요 · 약물 선택", pending_labels, "주의·조정 권고 목록")
+            if choice is None:
+                break
+            browse_review_drug(report, index, pending[choice])
 
 
 def interactive(data_dir):
@@ -427,14 +549,18 @@ def interactive(data_dir):
             print(f"보고서를 열 수 없습니다: {exc}")
             continue
         index = index_report(report, data_dir, korean=True)
-        if not index.groups:
-            print("이 보고서에 연결된 질환이 없습니다.")
-            continue
         while True:
-            identifier = menu.select_disease(index.groups, translations)
-            if identifier is None:
+            mode = menu.choose("결과 보기", ["내 유전자 결과에서 주의·조정 권고가 있는 약물",
+                                         "질환별로 약물 찾아보기"], "파일 선택")
+            if mode is None:
                 break
-            browse_group(report, index, identifier, translations)
+            if mode == 0:
+                browse_reviews(report, index)
+            elif index.groups:
+                while (identifier := menu.select_disease(index.groups, translations)) is not None:
+                    browse_group(report, index, identifier, translations)
+            else:
+                print("이 보고서에 연결된 질환이 없습니다.")
 
 
 def main() -> None:
