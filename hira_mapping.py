@@ -8,9 +8,7 @@
     심평원 약가기준정보          보험코드로 심평원 제품코드와 일반명코드를 확인한다
     심평원 의약품성분약효정보    일반명코드로 심평원이 쓰는 영문 일반명을 확인한다
 
-인증키는 환경변수가 있으면 그것을, 없으면 read_keys() 의 기본 키를 쓴다.
-아무 설정 없이도 실행되도록 수업 제출용 키를 코드에 두었다.
-자기 키로 돌리려면 아래 환경변수를 설정한다.
+인증키는 아래 환경변수에서 읽는다.
     MFDS_SERVICE_KEY   식약처
     HIRA_SERVICE_KEY   심평원
 """
@@ -18,18 +16,23 @@
 import csv
 import json
 import os
+import sqlite3
 import sys
+import tempfile
 import time
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
+from contextlib import closing
 
 MFDS_LIST = "https://apis.data.go.kr/1471000/DrugPrdtPrmsnInfoService08/getDrugPrdtPrmsnInq08"
 MFDS_DETAIL = "https://apis.data.go.kr/1471000/DrugPrdtPrmsnInfoService08/getDrugPrdtPrmsnDtlInq08"
 HIRA_PRICE = "https://apis.data.go.kr/B551182/dgamtCrtrInfoService1.2/getDgamtList"
 HIRA_INGREDIENT = "https://apis.data.go.kr/B551182/msupCmpnMeftInfoService/getMajorCmpnNmCdList"
 
-HEADER = ["drug_key", "product_code", "ingredient_ko", "product_name_ko", "status"]
+HEADER = ["drug_key", "product_code", "ingredient_ko", "product_name_ko", "status", "reason"]
+NO_INGREDIENT_MATCH = "현재 자료에서 성분 일치 후보 없음"
+NO_INSURANCE_CODE = "허가 품목 후보 있음 · 보험코드 미확인"
 PAGE_SIZE = 100          # 한 번에 받을 품목 수 (이 API 는 최대 500)
 TIMEOUT = 30
 TRIES = 3
@@ -50,7 +53,7 @@ def call_api(url, params):
                 return response.read().decode("utf-8", "replace")
         except Exception as error:
             if number == TRIES - 1:
-                raise ValueError("API 호출 실패: " + str(error))
+                raise ValueError("API 호출 실패: " + type(error).__name__) from None
             time.sleep(2)
 
 
@@ -58,9 +61,11 @@ def read_json_items(url, params):
     """식약처 응답(JSON)에서 품목 목록과 전체 건수를 꺼낸다."""
     answer = json.loads(call_api(url, params))
     head = answer.get("header") or {}
-    if head.get("resultCode") not in ("00", None):
-        raise ValueError("식약처 응답 오류: " + str(head.get("resultMsg")))
-    body = answer.get("body") or {}
+    if head.get("resultCode") not in ("00", "0"):
+        raise ValueError("식약처 API 응답 오류")
+    body = answer.get("body")
+    if not isinstance(body, dict) or "totalCount" not in body:
+        raise ValueError("식약처 응답에 전체 건수가 없습니다.")
     items = []
     for one in body.get("items") or []:
         # 응답이 {"item": {...}} 로 한 겹 더 싸여 있는 경우가 있다
@@ -73,13 +78,17 @@ def read_xml_items(url, params):
     root = ET.fromstring(call_api(url, params))
     code = root.findtext("./header/resultCode")
     if code not in ("00", "0"):
-        raise ValueError("심평원 응답 오류: " + str(root.findtext("./header/resultMsg")))
+        raise ValueError("심평원 API 응답 오류")
     items = []
     for item in root.findall("./body/items/item"):
         one = {}
         for field in item:
             one[field.tag] = (field.text or "").strip()
         items.append(one)
+    if url == HIRA_PRICE:
+        total = int(root.findtext("./body/totalCount", "-1"))
+        if len(items) != min(total, 1):
+            raise ValueError("심평원 제품 조회 건수가 응답과 일치하지 않습니다.")
     return items
 
 
@@ -196,16 +205,20 @@ def find_products(pharmcat_name, mfds_key):
         return []
     products = []
     page = 1
+    expected = None
     while True:
         items, total = read_json_items(MFDS_LIST, {
             "serviceKey": mfds_key, "type": "json",
             "numOfRows": PAGE_SIZE, "pageNo": page,
             "item_ingr_name": word,
         })
-        if not items:
-            return products
+        total = int(total)
+        if (total < 0 or (expected is not None and total != expected)
+                or len(products) + len(items) > total or (not items and len(products) < total)):
+            raise ValueError("식약처 품목 목록 수집이 불완전합니다.")
+        expected = total
         products.extend(items)
-        if len(products) >= int(total):
+        if len(products) == total:
             return products
         page += 1
 
@@ -228,6 +241,8 @@ def find_hira_product(product_code, hira_key):
     })
     if not items:
         return {}
+    if items[0].get("mdsCd") != product_code:
+        raise ValueError("심평원 응답의 제품코드가 요청과 일치하지 않습니다.")
     return items[0]
 
 
@@ -277,50 +292,46 @@ def build_rows(drug_key, pharmcat_name, products, ingredient_ko):
         })
     if rows:
         return rows
-    if wrong_composition:
+    if no_insurance_code:
+        state = "no_match"
+        reason = NO_INSURANCE_CODE
+    elif wrong_composition:
         state = "ambiguous"      # 품목은 있는데 성분 구성이 PharmCAT 항목과 다르다
+        reason = ""
     else:
-        state = "no_match"       # 쓸 품목이 없거나 보험코드가 없어 연결하지 못했다
+        state = "no_match"
+        reason = NO_INGREDIENT_MATCH
     return [{"drug_key": drug_key, "product_code": "", "ingredient_ko": "",
-             "product_name_ko": "", "status": state}]
+             "product_name_ko": "", "status": state, "reason": reason}]
 
 
-def map_one_drug(drug_key, pharmcat_name, mfds_key, hira_key):
+def map_one_drug(drug_key, pharmcat_name, mfds_key, hira_key, *, cached=None):
     """약물 하나를 국내 제품에 연결한다."""
-    try:
-        products = find_products(pharmcat_name, mfds_key)
-    except ValueError as error:
-        print("   " + drug_key + " 품목 조회 실패: " + str(error))
-        return [{"drug_key": drug_key, "product_code": "", "ingredient_ko": "",
-                 "product_name_ko": "", "status": "error"}]
+    def query(fetch, value, key):
+        return cached(fetch, value, key) if cached else fetch(value, key)
 
-    ingredient_ko = ""
+    products = query(find_products, pharmcat_name, mfds_key)
+    rows = build_rows(drug_key, pharmcat_name, products, "")
+    if rows[0]["status"] != "matched":
+        return rows
+
+    item_ids = {}
     for product in products:
         if same_composition(pharmcat_name, product.get("ITEM_INGR_NAME")):
-            try:
-                ingredient_ko = find_ingredient_ko(product.get("ITEM_SEQ"), mfds_key)
-            except ValueError:
-                ingredient_ko = ""      # 확인되지 않으면 빈칸으로 둔다
-            break
-
-    rows = build_rows(drug_key, pharmcat_name, products, ingredient_ko)
-
-    # 심평원에서 첫 제품코드가 실제로 있는지 확인한다
-    if rows[0]["status"] == "matched":
-        try:
-            found = find_hira_product(rows[0]["product_code"], hira_key)
-            if not found:
-                for row in rows:
-                    row["status"] = "ambiguous"
-            else:
-                general_code = found.get("gnlNmCd", "")
-                if general_code:
-                    find_hira_ingredient(general_code, hira_key)
-        except ValueError as error:
-            print("   " + drug_key + " 심평원 확인 실패: " + str(error))
-            for row in rows:
-                row["status"] = "error"
-    return rows
+            item_ids.setdefault(first_edi_code(product.get("EDI_CODE")), product.get("ITEM_SEQ"))
+    confirmed = []
+    for row in rows:
+        code = row["product_code"]
+        if not query(find_hira_product, code, hira_key):
+            print(f"   {drug_key}: 심평원 제품 조회 0건 ({code})", flush=True)
+            continue
+        item_seq = item_ids[code]
+        if item_seq:
+            row["ingredient_ko"] = query(find_ingredient_ko, item_seq, mfds_key)
+        confirmed.append(row)
+    return confirmed or [{"drug_key": drug_key, "product_code": "", "ingredient_ko": "",
+                          "product_name_ko": "", "status": "ambiguous",
+                          "reason": "후보 제품코드를 심평원 약가목록에서 확인하지 못함"}]
 
 
 # ─────────────────────────────────────────────────────────────
@@ -347,6 +358,21 @@ def write_products(path, rows):
         writer.writerows(rows)
 
 
+def read_reviewed_rows(path):
+    if not os.path.isfile(path):
+        return {}
+    with open(path, encoding="utf-8-sig", newline="") as file:
+        reader = csv.DictReader(file)
+        if reader.fieldnames != HEADER:
+            return {}
+        return {
+            row["drug_key"]: row for row in reader
+            if (row["status"] == "no_match" and row["reason"] == NO_INSURANCE_CODE)
+            or (row["drug_key"] == "sacituzumab govitecan"
+                and row["status"] == "matched" and row["product_code"] == "625900181")
+        }
+
+
 def read_option(name, basic):
     """명령줄에서 --catalog 같은 값을 읽는다."""
     for number in range(len(sys.argv)):
@@ -369,15 +395,9 @@ def count_status(rows):
 
 
 def read_keys():
-    """인증키 두 개를 읽는다.
-
-    환경변수가 있으면 그것을 쓰고, 없으면 아래 기본 키를 쓴다.
-    그래서 받는 사람이 아무 설정을 하지 않아도 그대로 실행된다.
-    자기 키로 돌리려면 환경변수 MFDS_SERVICE_KEY, HIRA_SERVICE_KEY 를 설정한다.
-    """
-    basic = "3319b7c5a69149680f4627dfb10acd5b4c3ddc5f1853b2b92238e2a14eed3a31"
-    return (os.environ.get("MFDS_SERVICE_KEY", basic),
-            os.environ.get("HIRA_SERVICE_KEY", basic))
+    """환경변수에서 식약처와 심평원 인증키를 읽는다."""
+    return (os.environ.get("MFDS_SERVICE_KEY", "").strip(),
+            os.environ.get("HIRA_SERVICE_KEY", "").strip())
 
 
 def build_products_csv(catalog, out_dir, mfds_key, hira_key, limit=0):
@@ -396,15 +416,54 @@ def build_products_csv(catalog, out_dir, mfds_key, hira_key, limit=0):
         drugs = drugs[:limit]
     print("약물 " + str(len(drugs)) + "개를 국내 제품에 연결합니다.")
 
-    rows = []
-    for number in range(len(drugs)):
-        key, name = drugs[number]
-        print(" (" + str(number + 1) + "/" + str(len(drugs)) + ") " + key, flush=True)
-        rows.extend(map_one_drug(key, name, mfds_key, hira_key))
-
     os.makedirs(out_dir, exist_ok=True)
-    path = os.path.join(out_dir, "drug_products_kr.csv")
-    write_products(path, rows)
+    filename = "drug_products_kr_sample.csv" if limit > 0 else "drug_products_kr.csv"
+    path = os.path.join(out_dir, filename)
+    reviewed_rows = read_reviewed_rows(os.path.join(out_dir, "drug_products_kr.csv"))
+    if not drugs:
+        raise ValueError("약물 목록이 비어 있습니다.")
+    checkpoint = path + ".sqlite3"
+    rows = []
+    with closing(sqlite3.connect(checkpoint)) as db:
+        db.execute("CREATE TABLE IF NOT EXISTS api_results "
+                   "(operation TEXT, query TEXT, payload TEXT, PRIMARY KEY(operation, query))")
+
+        def cached(fetch, value, key):
+            identity = (fetch.__name__, str(value))
+            saved = db.execute("SELECT payload FROM api_results WHERE operation=? AND query=?",
+                               identity).fetchone()
+            if saved is not None:
+                return json.loads(saved[0])
+            result = fetch(value, key)
+            with db:
+                db.execute("INSERT INTO api_results VALUES (?, ?, ?)",
+                           (*identity, json.dumps(result, ensure_ascii=False)))
+            return result
+
+        for number, (key, name) in enumerate(drugs, 1):
+            print(f" ({number}/{len(drugs)}) {key}", flush=True)
+            mapped = map_one_drug(key, name, mfds_key, hira_key, cached=cached)
+            reviewed = reviewed_rows.get(key)
+            if reviewed and len(mapped) == 1 and mapped[0]["status"] == "no_match":
+                if reviewed["status"] != "matched" or cached(find_hira_product, reviewed["product_code"], hira_key):
+                    mapped = [reviewed]
+            rows.extend(mapped)
+
+        with tempfile.NamedTemporaryFile(dir=out_dir, delete=False) as handle:
+            temporary = handle.name
+        try:
+            write_products(temporary, rows)
+            with open(temporary, encoding="utf-8-sig", newline="") as file:
+                reader = csv.DictReader(file)
+                if reader.fieldnames != HEADER or list(reader) != [
+                    {field: row.get(field, "") for field in HEADER} for row in rows
+                ]:
+                    raise ValueError("저장한 CSV가 조회 결과와 일치하지 않습니다.")
+            os.replace(temporary, path)
+        finally:
+            if os.path.exists(temporary):
+                os.unlink(temporary)
+    os.unlink(checkpoint)
     print("")
     print(path + " 에 " + str(len(rows)) + "줄을 저장했습니다.")
     print("상태별 약물 수: " + str(count_status(rows)))
@@ -428,7 +487,11 @@ def main():
     count = 0
     if limit.isdigit():
         count = int(limit)
-    build_products_csv(catalog, out_dir, mfds_key, hira_key, count)
+    try:
+        build_products_csv(catalog, out_dir, mfds_key, hira_key, count)
+    except (ValueError, OSError, sqlite3.Error, ET.ParseError, KeyboardInterrupt) as error:
+        print(f"수집 중단: {error}. 같은 명령으로 저장된 조회부터 이어받을 수 있습니다.", file=sys.stderr)
+        raise SystemExit(1) from None
 
 
 
