@@ -15,8 +15,8 @@ SAMPLE_URL = (
 )
 
 
-def choose(title, labels, back="이전", page_size=15):
-    """Return a zero-based index or None. Navigation also uses only numbers."""
+def choose(title, labels, back="이전", page_size=15, *, footer=None):
+    """Return a label index, len(labels) for the optional footer, or None to go back."""
     page = 0
     while True:
         start = page * page_size
@@ -25,6 +25,9 @@ def choose(title, labels, back="이전", page_size=15):
         for index, label in enumerate(visible, 1):
             print(f"  {index}. {label}")
         options = list(range(start, start + len(visible)))
+        if footer:
+            options.append(len(labels))
+            print(f"  {len(options)}. {footer}")
         if start + len(visible) < len(labels):
             options.append("next")
             print(f"  {len(options)}. 다음 페이지")
@@ -145,7 +148,7 @@ def select_disease(groups, names):
         bands.setdefault(band, []).append(key)
     while True:
         labels = ["한글명·영문명·ID로 검색"] + [f"{b}  ({len(v)}개)" for b, v in bands.items()]
-        mode = choose("질환 선택 · 영문 알파벳 구간 또는 검색", labels, "파일 선택")
+        mode = choose("질환 선택 · 영문 알파벳 구간 또는 검색", labels, "결과 보기")
         if mode is None:
             return None
         if mode == 0:
