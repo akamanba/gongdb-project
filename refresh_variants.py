@@ -53,9 +53,10 @@ def build(data_dir):
     genes = {}
     for note in notes:
         record = records[note["ncbi_id"]]
-        if record["name"] != note["gene"]:
+        if str(record["uid"]) != note["ncbi_id"] or int(record["organism"]["taxid"]) != 9606:
             raise ValueError("NCBI gene mismatch: " + note["gene"])
-        genes[note["gene"]] = {"summary_en": record.get("summary", ""), "locations": {}, "frequencies": {}}
+        genes[note["gene"]] = {"summary_en": record.get("summary", ""), "chromosome": record.get("chromosome"),
+                               "locations": {}, "frequencies": {}}
 
     bands = {}
     for line in gzip.decompress(download(UCSC)).decode().splitlines():
