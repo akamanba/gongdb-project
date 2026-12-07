@@ -159,6 +159,7 @@ class Report:
     genes: dict
     # Outer key is the shared drug key. Inner keys are the original source labels.
     drugs: dict[str, dict[str, dict]]
+    genome_build: str | None = None
 
 
 def objects(record: dict, field: str) -> list[dict]:
@@ -198,7 +199,8 @@ def read_report(path: Path) -> Report:
             if source in sources:
                 raise ValueError(f"{name}: {source}의 약물 키가 중복됩니다.")
             sources[source] = entry if entry.get("name") else {**entry, "name": name}
-    return Report(raw.get("pharmcatVersion"), raw.get("dataVersion"), genes, drugs)
+    return Report(raw.get("pharmcatVersion"), raw.get("dataVersion"), genes, drugs,
+                  (raw.get("matcherMetadata") or {}).get("genomeBuild"))
 
 
 def main() -> int:

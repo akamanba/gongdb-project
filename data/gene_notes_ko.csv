@@ -1,0 +1,26 @@
+gene,ncbi_id,summary_ko,source
+ABCG2,9429,약물을 세포 밖으로 운반하는 단백질을 만듭니다.,https://www.ncbi.nlm.nih.gov/gene/9429
+CACNA1S,779,골격근이 수축하도록 칼슘 신호를 전달하는 단백질을 만듭니다.,https://www.ncbi.nlm.nih.gov/gene/779
+CFTR,1080,세포막에서 염화 이온의 이동을 조절하는 통로를 만듭니다.,https://www.ncbi.nlm.nih.gov/gene/1080
+CYP2B6,1555,여러 약물의 대사에 관여하는 효소를 만듭니다.,https://www.ncbi.nlm.nih.gov/gene/1555
+CYP2C19,1557,오메프라졸 같은 약물을 대사하는 효소를 만듭니다.,https://www.ncbi.nlm.nih.gov/gene/1557
+CYP2C9,1559,와파린 등 여러 약물의 대사에 관여하는 효소를 만듭니다.,https://www.ncbi.nlm.nih.gov/gene/1559
+CYP2D6,1565,여러 약물의 대사와 일부 약물의 활성화에 관여하는 효소를 만듭니다.,https://www.ncbi.nlm.nih.gov/gene/1565
+CYP3A4,1576,간과 장에서 여러 약물을 대사하는 효소를 만듭니다.,https://www.ncbi.nlm.nih.gov/gene/1576
+CYP3A5,1577,약물의 산화 대사에 관여하는 효소를 만듭니다.,https://www.ncbi.nlm.nih.gov/gene/1577
+CYP4F2,8529,비타민 K의 대사에 관여하는 효소를 만듭니다.,https://www.ncbi.nlm.nih.gov/gene/8529
+DPYD,1806,플루오로우라실 등의 분해에 관여하는 효소를 만듭니다.,https://www.ncbi.nlm.nih.gov/gene/1806
+F2,2147,혈액 응고에 쓰이는 트롬빈의 전구체를 만듭니다.,https://www.ncbi.nlm.nih.gov/gene/2147
+F5,2153,혈액 응고 반응을 돕는 응고인자 V를 만듭니다.,https://www.ncbi.nlm.nih.gov/gene/2153
+G6PD,2539,적혈구가 산화 스트레스에 대응하는 데 필요한 효소를 만듭니다.,https://www.ncbi.nlm.nih.gov/gene/2539
+HLA-A,3105,세포 안에서 유래한 펩타이드를 면역세포에 제시하는 단백질을 만듭니다.,https://www.ncbi.nlm.nih.gov/gene/3105
+HLA-B,3106,세포 안에서 유래한 펩타이드를 면역세포에 제시하는 단백질을 만듭니다.,https://www.ncbi.nlm.nih.gov/gene/3106
+IFNL3,282617,바이러스에 대한 면역 반응에 관여하는 인터페론을 만듭니다.,https://www.ncbi.nlm.nih.gov/gene/282617
+MT-RNR1,4549,미토콘드리아에서 단백질을 만드는 리보솜의 RNA를 암호화합니다.,https://www.ncbi.nlm.nih.gov/gene/4549
+NAT2,10,아세틸기를 붙여 일부 약물을 대사하는 효소를 만듭니다.,https://www.ncbi.nlm.nih.gov/gene/10
+NUDT15,55270,아자티오프린에서 생기는 활성 대사산물을 독성이 더 낮은 형태로 바꾸는 효소를 만듭니다.,https://www.ncbi.nlm.nih.gov/books/NBK100661/
+RYR1,6261,골격근에서 수축에 필요한 칼슘을 방출하는 통로를 만듭니다.,https://www.ncbi.nlm.nih.gov/gene/6261
+SLCO1B1,10599,일부 스타틴 등 약물을 혈액에서 간세포로 운반하는 단백질을 만듭니다.,https://www.ncbi.nlm.nih.gov/gene/10599
+TPMT,7172,티오푸린 계열 약물의 대사에 관여하는 효소를 만듭니다.,https://www.ncbi.nlm.nih.gov/gene/7172
+UGT1A1,54658,빌리루빈과 일부 약물에 글루쿠론산을 붙이는 효소를 만듭니다.,https://www.ncbi.nlm.nih.gov/gene/54658
+VKORC1,79001,혈액 응고에 필요한 비타민 K의 재활용에 관여하는 효소를 만듭니다.,https://www.ncbi.nlm.nih.gov/gene/79001

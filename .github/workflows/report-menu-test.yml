@@ -5,6 +5,9 @@ on:
       - 'main.py'
       - 'report_menu.py'
       - 'report_ko.py'
+      - 'variant_menu.py'
+      - 'refresh_variants.py'
+      - 'data/variant_reference.json'
       - 'data/recommendations_ko.json'
       - 'pharmcat_reader.py'
       - 'data/*.csv'
@@ -59,3 +62,12 @@ jobs:
               "로수바스타틴의 CPIC 권고가 한국어로 표시되지 않았습니다."
           )
           PY
+      - name: Browse observed variants in the second official report
+        run: |
+          tmp=$(mktemp -d)
+          cd "$tmp"
+          curl -fsSL --retry 3 'https://raw.githubusercontent.com/PharmGKB/PharmCAT/41f21b71886b961b24a00344ef2dad2387aaa0c9/docs/examples/pharmcat.example2.report.json' -o sample2.report.json
+          printf '%s\n' 1 1 3 2 1 1 0 0 2 1 0 0 0 0 0 0 | python "$GITHUB_WORKSPACE/main.py" --data-dir "$GITHUB_WORKSPACE/data" > menu.txt
+          for expected in 'CYP2C19 · 변이 3곳' rs4244285 '긴팔(q)' '한국인 연구별 대립유전자 빈도' 'PMID 9014204' 'CYP2C19 · 관련 약물 권고' '적용 상황별 약물 권고'; do
+            grep -Fq "$expected" menu.txt
+          done
