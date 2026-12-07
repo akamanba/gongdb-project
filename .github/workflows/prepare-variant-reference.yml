@@ -1,0 +1,22 @@
+name: Prepare public variant references
+on:
+  push:
+    branches: [feature/observed-gene-menu]
+    paths: ['refresh_variants.py', 'data/gene_notes_ko.csv', '.github/workflows/prepare-variant-reference.yml']
+permissions:
+  contents: write
+jobs:
+  reference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: python refresh_variants.py
+      - name: Save generated public reference on the feature branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/variant_reference.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Include offline CPIC, NCBI and UCSC reference data"
+          git push origin HEAD:feature/observed-gene-menu
