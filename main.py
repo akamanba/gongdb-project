@@ -8,6 +8,7 @@ import csv
 import sys
 import report_ko as ko
 import report_menu as menu
+import variant_menu
 from dataclasses import dataclass, field
 from html.parser import HTMLParser
 from pathlib import Path
@@ -541,6 +542,33 @@ def browse_reviews(report, index):
             browse_review_drug(report, index, pending[choice])
 
 
+def browse_gene_drugs(report, index, symbol):
+    entries = []
+    records = ko.recommendation_records()
+    for key, sources in report.drugs.items():
+        review = DrugReview()
+        linked = False
+        for source, drug in sources.items():
+            for guideline in objects(drug, "guidelines"):
+                for annotation in objects(guideline, "annotations"):
+                    if any(call.get("gene") == symbol for gt in objects(annotation, "genotypes")
+                           for call in objects(gt, "diplotypes")):
+                        linked = True
+                        classify_annotation(review, annotation, ko.SOURCES.get(source, source), records)
+        if linked:
+            label = drug_label(index.names[key], product_summary(index.products.get(key))[1])
+            entries.append((not bool(review.actions), key, label + (" · 주의·조정" if review.actions else "")))
+    entries.sort()
+    if not entries:
+        print(f"{symbol}에 연결된 개인별 약물 권고가 없습니다.")
+        return
+    while True:
+        choice = menu.choose(f"{symbol} · 관련 약물 권고", [row[2] for row in entries], "유전자 상세")
+        if choice is None:
+            return
+        browse_review_drug(report, index, entries[choice][1])
+
+
 def interactive(data_dir):
     translations = menu.disease_names()
     while True:
@@ -555,11 +583,14 @@ def interactive(data_dir):
         index = index_report(report, data_dir, korean=True)
         while True:
             mode = menu.choose("결과 보기", ["내 유전자 결과에서 주의·조정 권고가 있는 약물",
-                                         "질환별로 약물 찾아보기"], "파일 선택")
+                                         "질환별로 약물 찾아보기", "변이가 관찰된 유전자만 보기"], "파일 선택")
             if mode is None:
                 break
             if mode == 0:
                 browse_reviews(report, index)
+            elif mode == 2:
+                variant_menu.browse_genes(report, lambda gene: browse_gene_drugs(report, index, gene),
+                                          lambda: browse_reviews(report, index))
             elif index.groups:
                 while (identifier := menu.select_disease(index.groups, translations)) is not None:
                     browse_group(report, index, identifier, translations)
