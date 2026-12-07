@@ -74,7 +74,9 @@ def read_mapping(path, header, required_values):
         raise ValueError(f"매핑 표가 필요합니다: {path}")
     with path.open(encoding="utf-8-sig", newline="") as handle:
         reader = csv.DictReader(handle)
-        if tuple(reader.fieldnames or ()) != header:
+        actual_header = tuple(reader.fieldnames or ())
+        has_product_reason = header == PRODUCT_HEADER and actual_header == (*header, "reason")
+        if actual_header != header and not has_product_reason:
             raise ValueError(f"{path.name}: 필요한 헤더는 {','.join(header)}입니다.")
         for raw in reader:
             if None in raw or None in raw.values():
@@ -98,7 +100,9 @@ def read_mapping(path, header, required_values):
 
 
 def missing_reason(rows):
-    return REASONS[rows[0]["status"]] if rows else "매핑 표에 이 약물 행이 없음"
+    if not rows:
+        return "매핑 표에 이 약물 행이 없음"
+    return rows[0].get("reason") or REASONS[rows[0]["status"]]
 
 
 def flag_text(value):
@@ -308,7 +312,7 @@ def product_summary(rows):
         return "국내 제품 연결 미확정 · 매핑 표에 이 약물 행이 없음", []
     status = rows[0]["status"]
     if status != "matched":
-        reason = {
+        reason = rows[0].get("reason") or {
             "ambiguous": "성분 구성 또는 제품코드 대조 미확정",
             "no_match": "조회 자료에서 연결 가능한 국내 제품코드를 찾지 못함",
             "error": "제품 정보 조회 또는 처리 실패",

@@ -1,6 +1,7 @@
 from contextlib import redirect_stdout
 from io import StringIO
 from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
@@ -69,3 +70,28 @@ class ActionViewTests(unittest.TestCase):
         for content in ("주의·조정 권고가 있는 약물 1개", "추가 확인만 필요한 약물 1개", "[사용 회피]",
                         other_case, "Original paper", "국내 제품 연결 미확정", "Drug Z", "New wording"):
             self.assertIn(content, screen)
+
+    def test_action_view_reads_product_names_and_reasons_from_both_csv_formats(self):
+        report = Report("example", "", {}, {
+            key: {"CPIC": entry("Consider an alternative")} for key in ("a", "b")
+        })
+        with TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            (folder / "drug_diseases.csv").write_text(",".join(main.DISEASE_HEADER) + "\n", encoding="utf-8")
+            for extended in (False, True):
+                with self.subTest(extended=extended):
+                    header = ",".join(main.PRODUCT_HEADER) + (",reason" if extended else "")
+                    matched = "a,001,확인된 한글 주성분,예제정,matched" + ("," if extended else "")
+                    missing = "b,,,,no_match" + (",이 품목에는 보험코드가 없음" if extended else "")
+                    (folder / "drug_products_kr.csv").write_text(
+                        "\n".join([header, matched, missing]) + "\n", encoding="utf-8-sig")
+                    index = main.index_report(report, folder, korean=True)
+                    output = StringIO()
+                    with redirect_stdout(output), patch("builtins.input", side_effect=["1", "2", "0", "0",
+                                                                                       "2", "0", "0"]):
+                        main.browse_reviews(report, index)
+                    screen = output.getvalue()
+                    self.assertIn("확인된 한글 주성분 (a)", screen)
+                    self.assertIn("예제정  ·  001", screen)
+                    reason = "이 품목에는 보험코드가 없음" if extended else "조회 자료에서 연결 가능한 국내 제품코드를 찾지 못함"
+                    self.assertIn("국내 제품 연결 미확정 · " + reason, screen)
