@@ -1,5 +1,7 @@
 name: Prepare public variant references
 on:
+  pull_request:
+    paths: [refresh_variants.py, data/gene_notes_ko.csv, .github/workflows/prepare-variant-reference.yml]
   push:
     branches: [feature/observed-gene-menu]
     paths: ['refresh_variants.py', 'data/gene_notes_ko.csv', '.github/workflows/prepare-variant-reference.yml']
@@ -7,10 +9,13 @@ permissions:
   contents: write
 jobs:
   reference:
+    if: github.event_name == 'push' || (github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feature/observed-gene-menu')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: feature/observed-gene-menu
       - run: python refresh_variants.py
       - name: Save generated public reference on the feature branch
         run: |
