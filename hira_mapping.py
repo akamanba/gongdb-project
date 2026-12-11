@@ -33,6 +33,9 @@ HIRA_INGREDIENT = "https://apis.data.go.kr/B551182/msupCmpnMeftInfoService/getMa
 HEADER = ["drug_key", "product_code", "ingredient_ko", "product_name_ko", "status", "reason"]
 NO_INGREDIENT_MATCH = "현재 자료에서 성분 일치 후보 없음"
 NO_INSURANCE_CODE = "허가 품목 후보 있음 · 보험코드 미확인"
+INACTIVE_APPROVALS = {"취하", "취소", "행정(취소)", "유효기간만료", "폐업"}
+NO_ACTIVE_APPROVAL = "성분 일치 품목의 식약처 허가가 종료됨"
+UNKNOWN_APPROVAL = "성분 일치 품목의 식약처 허가 상태 미확인"
 PAGE_SIZE = 100          # 한 번에 받을 품목 수 (이 API 는 최대 500)
 TIMEOUT = 30
 TRIES = 3
@@ -223,15 +226,22 @@ def find_products(pharmcat_name, mfds_key):
         page += 1
 
 
-def find_ingredient_ko(item_seq, mfds_key):
-    """식약처 허가 상세에서 그 품목의 한글 주성분명을 받는다."""
+def find_product_detail(item_seq, mfds_key):
+    """식약처 품목기준코드로 해당 품목의 허가 상세를 읽는다."""
     items, _ = read_json_items(MFDS_DETAIL, {
         "serviceKey": mfds_key, "type": "json",
         "numOfRows": 1, "pageNo": 1, "item_seq": item_seq,
     })
     if not items:
-        return ""
-    return clean_ingredient_ko(items[0].get("MAIN_ITEM_INGR"))
+        return {}
+    if str(items[0].get("ITEM_SEQ")) != str(item_seq):
+        raise ValueError("식약처 상세 응답의 품목기준코드가 요청과 일치하지 않습니다.")
+    return items[0]
+
+
+def find_ingredient_ko(item_seq, mfds_key):
+    """식약처 허가 상세에서 그 품목의 한글 주성분명을 받는다."""
+    return clean_ingredient_ko(find_product_detail(item_seq, mfds_key).get("MAIN_ITEM_INGR"))
 
 
 def find_hira_product(product_code, hira_key):
@@ -259,10 +269,21 @@ def find_hira_ingredient(general_code, hira_key):
 # ─────────────────────────────────────────────────────────────
 # 4. 한 약물의 결과 줄 만들기 (여기는 인터넷 없이 시험할 수 있다)
 # ─────────────────────────────────────────────────────────────
+def approval_state(product):
+    status = (product.get("CANCEL_NAME") or "").strip()
+    end_date = (product.get("CANCEL_DATE") or "").strip()
+    if status in INACTIVE_APPROVALS:
+        return "inactive"
+    if status == "정상" and not end_date:
+        return "active"
+    return "unknown"
+
+
 def build_rows(drug_key, pharmcat_name, products, ingredient_ko):
     """품목 목록을 CSV 한 줄씩으로 바꾼다.
 
     - 성분 구성이 맞지 않는 제품(복합제 등)은 뺀다
+    - 식약처 허가 상태가 정상으로 확인된 품목을 사용한다
     - 보험코드가 없는 제품(수출용 등)은 심평원 제품코드를 붙일 수 없어 뺀다
     - 같은 제품코드가 여러 번 나오면(포장만 다른 경우) 한 번만 남긴다
     - 쓸 제품이 없으면 상태 한 줄만 남긴다
@@ -271,9 +292,18 @@ def build_rows(drug_key, pharmcat_name, products, ingredient_ko):
     codes = []
     wrong_composition = 0
     no_insurance_code = 0
+    inactive = 0
+    unknown = 0
     for product in products:
         if not same_composition(pharmcat_name, product.get("ITEM_INGR_NAME")):
             wrong_composition += 1
+            continue
+        approval = approval_state(product)
+        if approval == "inactive":
+            inactive += 1
+            continue
+        if approval == "unknown":
+            unknown += 1
             continue
         code = first_edi_code(product.get("EDI_CODE"))
         if not code:
@@ -292,9 +322,15 @@ def build_rows(drug_key, pharmcat_name, products, ingredient_ko):
         })
     if rows:
         return rows
-    if no_insurance_code:
+    if unknown:
+        state = "ambiguous"
+        reason = UNKNOWN_APPROVAL
+    elif no_insurance_code:
         state = "no_match"
         reason = NO_INSURANCE_CODE
+    elif inactive:
+        state = "no_match"
+        reason = NO_ACTIVE_APPROVAL
     elif wrong_composition:
         state = "ambiguous"      # 품목은 있는데 성분 구성이 PharmCAT 항목과 다르다
         reason = ""
@@ -317,7 +353,7 @@ def map_one_drug(drug_key, pharmcat_name, mfds_key, hira_key, *, cached=None):
 
     item_ids = {}
     for product in products:
-        if same_composition(pharmcat_name, product.get("ITEM_INGR_NAME")):
+        if approval_state(product) == "active" and same_composition(pharmcat_name, product.get("ITEM_INGR_NAME")):
             item_ids.setdefault(first_edi_code(product.get("EDI_CODE")), product.get("ITEM_SEQ"))
     confirmed = []
     for row in rows:
@@ -444,9 +480,17 @@ def build_products_csv(catalog, out_dir, mfds_key, hira_key, limit=0):
             print(f" ({number}/{len(drugs)}) {key}", flush=True)
             mapped = map_one_drug(key, name, mfds_key, hira_key, cached=cached)
             reviewed = reviewed_rows.get(key)
-            if reviewed and len(mapped) == 1 and mapped[0]["status"] == "no_match":
-                if reviewed["status"] != "matched" or cached(find_hira_product, reviewed["product_code"], hira_key):
+            if reviewed and len(mapped) == 1 and mapped[0].get("reason") == NO_INGREDIENT_MATCH:
+                if reviewed["status"] == "no_match":
                     mapped = [reviewed]
+                else:
+                    # The reviewed Trodelvy row has a known MFDS item identifier.
+                    detail = cached(find_product_detail, "202301485", mfds_key)
+                    code = reviewed["product_code"]
+                    if (approval_state(detail) == "active"
+                            and first_edi_code(detail.get("EDI_CODE")) == code
+                            and cached(find_hira_product, code, hira_key)):
+                        mapped = [reviewed]
             rows.extend(mapped)
 
         with tempfile.NamedTemporaryFile(dir=out_dir, delete=False) as handle:

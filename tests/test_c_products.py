@@ -13,7 +13,8 @@ import hira_mapping
 def product(name, ingredient, edi, item_seq="1"):
     """시험용 품목 하나를 만든다."""
     return {"ITEM_SEQ": item_seq, "ITEM_NAME": name,
-            "ITEM_INGR_NAME": ingredient, "EDI_CODE": edi}
+            "ITEM_INGR_NAME": ingredient, "EDI_CODE": edi,
+            "CANCEL_NAME": "정상", "CANCEL_DATE": None}
 
 
 class TestName(unittest.TestCase):
@@ -68,6 +69,24 @@ class TestComposition(unittest.TestCase):
 
 
 class TestRows(unittest.TestCase):
+    def test_excludes_ended_approvals_before_deduplication(self):
+        withdrawn = product("취하제품", "Clopidogrel", "001")
+        withdrawn.update(CANCEL_NAME="취하", CANCEL_DATE="20260629")
+        expired = product("만료제품", "Clopidogrel", "002")
+        expired.update(CANCEL_NAME="유효기간만료", CANCEL_DATE="20260701")
+        active = product("정상제품", "Clopidogrel", "001")
+        rows = hira_mapping.build_rows("clopidogrel", "clopidogrel", [withdrawn, expired, active], "")
+        self.assertEqual([(row["product_code"], row["product_name_ko"]) for row in rows],
+                         [("001", "정상제품")])
+        ended = hira_mapping.build_rows("clopidogrel", "clopidogrel", [withdrawn, expired], "")[0]
+        self.assertEqual((ended["status"], ended["reason"]), ("no_match", hira_mapping.NO_ACTIVE_APPROVAL))
+
+    def test_missing_approval_needs_review(self):
+        unknown = product("검토품목", "Clopidogrel", "001")
+        del unknown["CANCEL_NAME"]
+        row = hira_mapping.build_rows("clopidogrel", "clopidogrel", [unknown], "")[0]
+        self.assertEqual((row["status"], row["reason"]), ("ambiguous", hira_mapping.UNKNOWN_APPROVAL))
+
     def test_duplicate_product_code(self):
         """포장만 다른 같은 제품코드는 한 줄만 남는다."""
         products = [product("가나정", "Clopidogrel Bisulfate", "001"),
