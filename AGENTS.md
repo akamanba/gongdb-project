@@ -61,6 +61,7 @@ codeine,codeine
 
 1. `rxclass_mapping.py`가 공통 약물 목록을 읽고 영문명으로 RxNorm 성분 RxCUI를 확인하게 한다. 복합제와 단일제의 성분 구성을 구별하고 여러 후보 중 정확한 개념을 결정할 수 없으면 `ambiguous`로 기록한다.
 2. RxClass `class/byRxcui.json`에서 요청 파라미터 `relaSource=MEDRT`, `relas=may_treat may_prevent`를 URL 인코딩해 전송한다. 요청 키는 복수형 `relas`, 응답 키는 단수형 `rela`다. `classType=DISEASE`이며 `rela`가 `may_treat` 또는 `may_prevent`인 결과를 사용한다. `classId`와 `className`을 보존하고 `(drug_key, disease_id, relation)` 기준으로 중복을 제거한다. 해당 관계는 ‘RxClass 관련 질환’으로 표시한다. [RxNorm 이름 조회](https://lhncbc.nlm.nih.gov/RxNav/APIs/api-RxNorm.findRxcuiByString.html) · [RxClass 관계 조회](https://lhncbc.nlm.nih.gov/RxNav/APIs/api-RxClass.getClassByRxNormDrugId.html)
+   - 검증된 복합제의 구성 성분에서 가져온 관계는 같은 `relation` 열에 `ingredient_may_treat`, `ingredient_may_prevent`로 기록한다. A는 화면에 구성 성분 기준 연결임을 표시한다. 이 관계만으로 복합제 전체의 적응증을 판단하지 않는다.
 3. `python rxclass_mapping.py --catalog data/drug_catalog.csv --out-dir data`로 결과를 다시 생성할 수 있게 한다. 정상 조회, 관계 0개, 통신 실패를 오프라인 응답 예시로 각각 확인한다. 실제 조회한 목록에는 조회일과 상태별 약물 수를 PR에 함께 기록한다.
 
 ## C 시작해 — 국내 제품 OpenAPI

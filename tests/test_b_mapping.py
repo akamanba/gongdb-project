@@ -19,6 +19,26 @@ class MappingTests(unittest.TestCase):
     def test_no_relation(self):
         self.assertEqual(self.lookup({})[0][-1], "no_relation")
 
+    def test_reviewed_combination_keeps_ingredient_basis(self):
+        def record(source, identifier):
+            return {"relaSource": "MEDRT", "rela": "may_treat",
+                    "minConcept": {"rxcui": source},
+                    "rxclassMinConceptItem": {"classType": "DISEASE",
+                                              "classId": identifier, "className": identifier}}
+
+        key = "oxymetazoline and tetracaine"
+        get = Mock(side_effect=[{"properties": {"tty": "MIN"}},
+                                {"rxclassDrugInfoList": {"rxclassDrugInfo": [
+                                    record("7812", "D1"), record("10391", "D1"),
+                                    record("7812", "D2"), record("1809049", "D2"),
+                                    record("99999", "D3"),
+                                ]}}])
+        rows = map_drug(key, key, get)
+        self.assertEqual(rows, [
+            (key, "1809049", "D1", "D1", "ingredient_may_treat", "matched"),
+            (key, "1809049", "D2", "D2", "may_treat", "matched"),
+        ])
+
     def test_failure(self):
         self.assertEqual(self.lookup(TimeoutError())[0][-1], "error")
 

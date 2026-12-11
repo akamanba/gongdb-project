@@ -15,6 +15,19 @@ from urllib.request import urlopen
 BASE = "https://rxnav.nlm.nih.gov/REST/"
 HEADER = "drug_key,rxcui,disease_id,disease_name,relation,status".split(",")
 
+# RxNorm에서 확인한 성분 ID와 복합제의 구성 성분 ID.
+REVIEWED_CONCEPTS = {
+    "ascorbic acid (vitamin c), plain": ("1151", "IN", set()),
+    "dextromethorphan hydrobromide / bupropion hydrochloride": (
+        "2611256", "MIN", {"3289", "42347", "102490", "203204"},
+    ),
+    "moviprep": ("1007544", "MIN", {"1151", "221147", "267366", "36721", "8591", "9863"}),
+    "oxymetazoline and tetracaine": ("1809049", "MIN", {"7812", "10391", "106101", "91189"}),
+    "relugolix / estradiol / norethindrone acetate": (
+        "2556806", "MIN", {"2472778", "4083", "7514", "31983"},
+    ),
+}
+
 
 def request(path, **params):
     url = BASE + path + "?" + urlencode(params)
@@ -36,18 +49,26 @@ def request(path, **params):
 def map_drug(key, name, get=request):
     rxcui = ""
     try:
-        group = get("rxcui.json", name=name, search=0)["idGroup"]
-        candidates = set()
-        for code in group.get("rxnormId", []):
-            if not code.isdigit():
-                raise ValueError("Invalid RxCUI")
-            props = get(f"rxcui/{code}/properties.json")["properties"]
+        reviewed = REVIEWED_CONCEPTS.get(key)
+        if reviewed:
+            reviewed_code, expected_type, ingredients = reviewed
+            props = get(f"rxcui/{reviewed_code}/properties.json").get("properties") or {}
+            if props.get("tty") != expected_type:
+                raise ValueError("Reviewed RxNorm concept is unavailable or changed type")
+            rxcui = reviewed_code
+        else:
+            group = get("rxcui.json", name=name, search=0)["idGroup"]
+            candidates = set()
             allowed_types = {"MIN"} if "/" in name else {"IN", "PIN", "MIN"}
-            if props["tty"] in allowed_types:
-                candidates.add(code)
-        if len(candidates) != 1:
-            return [(key, "", "", "", "", "ambiguous" if candidates else "no_match")]
-        rxcui = candidates.pop()
+            for code in group.get("rxnormId", []):
+                if not code.isdigit():
+                    raise ValueError("Invalid RxCUI")
+                props = get(f"rxcui/{code}/properties.json")["properties"]
+                if props["tty"] in allowed_types:
+                    candidates.add(code)
+            if len(candidates) != 1:
+                return [(key, "", "", "", "", "ambiguous" if candidates else "no_match")]
+            rxcui = candidates.pop()
         data = get("rxclass/class/byRxcui.json", rxcui=rxcui, relaSource="MEDRT",
                    relas="may_treat may_prevent")
         if data and "rxclassDrugInfoList" not in data:
@@ -58,8 +79,17 @@ def map_drug(key, name, get=request):
             relation = item["rela"]
             if (item["relaSource"] == "MEDRT" and disease["classType"] == "DISEASE"
                     and relation in {"may_treat", "may_prevent"}):
-                rows[disease["classId"], relation] = (key, rxcui, disease["classId"],
-                                                      disease["className"], relation, "matched")
+                if not disease["classId"].strip() or not disease["className"].strip():
+                    raise ValueError("RxClass disease is missing an identifier or name")
+                pair = (disease["classId"], relation)
+                if reviewed:
+                    source_code = item["minConcept"]["rxcui"]
+                    if source_code != rxcui:
+                        if source_code in ingredients:
+                            rows.setdefault(pair, (key, rxcui, disease["classId"], disease["className"],
+                                                   "ingredient_" + relation, "matched"))
+                        continue
+                rows[pair] = (key, rxcui, disease["classId"], disease["className"], relation, "matched")
         return sorted(rows.values()) or [(key, rxcui, "", "", "", "no_relation")]
     except (OSError, KeyError, TypeError, AttributeError, ValueError) as exc:
         print(f"{key}: {exc}", file=sys.stderr)

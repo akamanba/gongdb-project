@@ -18,7 +18,12 @@ from pharmcat_reader import Report, drug_key, objects, read_report, use_utf8_for
 
 DISEASE_HEADER = ("drug_key", "rxcui", "disease_id", "disease_name", "relation", "status")
 PRODUCT_HEADER = ("drug_key", "product_code", "ingredient_ko", "product_name_ko", "status")
-RELATIONS = {"may_treat": "치료", "may_prevent": "예방"}
+RELATIONS = {
+    "may_treat": "치료",
+    "may_prevent": "예방",
+    "ingredient_may_treat": "구성 성분 기준 · 치료 관련",
+    "ingredient_may_prevent": "구성 성분 기준 · 예방 관련",
+}
 REASONS = {
     "no_match": "원자료에서 일치 항목을 찾지 못함",
     "ambiguous": "후보가 모호함",
