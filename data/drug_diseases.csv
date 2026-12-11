@@ -1,6 +1,10 @@
 drug_key,rxcui,disease_id,disease_name,relation,status
 "ascorbic acid (vitamin c), combinations",,,,,no_match
-"ascorbic acid (vitamin c), plain",,,,,no_match
+"ascorbic acid (vitamin c), plain",1151,D003139,Common Cold,may_treat,matched
+"ascorbic acid (vitamin c), plain",1151,D008708,Methemoglobinemia,may_treat,matched
+"ascorbic acid (vitamin c), plain",1151,D012614,Scurvy,may_treat,matched
+"ascorbic acid (vitamin c), plain",1151,D014950,"Wounds, Penetrating",may_treat,matched
+"ascorbic acid (vitamin c), plain",1151,D020176,Tyrosinemias,may_treat,matched
 abacavir,190521,D000163,Acquired Immunodeficiency Syndrome,may_treat,matched
 abrocitinib,2591476,D003876,"Dermatitis, Atopic",may_treat,matched
 acenocoumarol,154,,,,no_relation
@@ -165,7 +169,11 @@ dextromethorphan / quinidine,1040053,D003371,Cough,may_treat,matched
 dextromethorphan / quinidine,1040053,D013617,"Tachycardia, Supraventricular",may_prevent,matched
 dextromethorphan / quinidine,1040053,D016778,"Malaria, Falciparum",may_prevent,matched
 dextromethorphan / quinidine,1040053,D017180,"Tachycardia, Ventricular",may_prevent,matched
-dextromethorphan hydrobromide / bupropion hydrochloride,,,,,no_match
+dextromethorphan hydrobromide / bupropion hydrochloride,2611256,D001289,Attention Deficit Disorder with Hyperactivity,ingredient_may_treat,matched
+dextromethorphan hydrobromide / bupropion hydrochloride,2611256,D003371,Cough,ingredient_may_prevent,matched
+dextromethorphan hydrobromide / bupropion hydrochloride,2611256,D003371,Cough,ingredient_may_treat,matched
+dextromethorphan hydrobromide / bupropion hydrochloride,2611256,D003866,Depressive Disorder,ingredient_may_treat,matched
+dextromethorphan hydrobromide / bupropion hydrochloride,2611256,D014029,Tobacco Use Disorder,ingredient_may_treat,matched
 diazepam,3322,D000430,Alcohol Withdrawal Delirium,may_treat,matched
 diazepam,3322,D009128,Muscle Spasticity,may_treat,matched
 diazepam,3322,D013226,Status Epilepticus,may_treat,matched
@@ -417,7 +425,22 @@ metoprolol,6918,D014693,Ventricular Fibrillation,may_treat,matched
 metoprolol,6918,D017180,"Tachycardia, Ventricular",may_treat,matched
 mirabegron,1300786,D053201,"Urinary Bladder, Overactive",may_treat,matched
 mirabegron,1300786,D053202,"Urinary Incontinence, Urge",may_treat,matched
-moviprep,,,,,no_match
+moviprep,1007544,D000740,Anemia,ingredient_may_treat,matched
+moviprep,1007544,D003139,Common Cold,ingredient_may_treat,matched
+moviprep,1007544,D003248,Constipation,ingredient_may_treat,matched
+moviprep,1007544,D003681,Dehydration,ingredient_may_prevent,matched
+moviprep,1007544,D003681,Dehydration,ingredient_may_treat,matched
+moviprep,1007544,D007008,Hypokalemia,ingredient_may_prevent,matched
+moviprep,1007544,D007008,Hypokalemia,ingredient_may_treat,matched
+moviprep,1007544,D007010,Hyponatremia,ingredient_may_treat,matched
+moviprep,1007544,D008708,Methemoglobinemia,ingredient_may_treat,matched
+moviprep,1007544,D012614,Scurvy,ingredient_may_treat,matched
+moviprep,1007544,D012771,"Shock, Hemorrhagic",ingredient_may_treat,matched
+moviprep,1007544,D014947,Wounds and Injuries,ingredient_may_treat,matched
+moviprep,1007544,D014950,"Wounds, Penetrating",ingredient_may_treat,matched
+moviprep,1007544,D015352,Dry Eye Syndromes,ingredient_may_treat,matched
+moviprep,1007544,D015715,Corneal Edema,ingredient_may_treat,matched
+moviprep,1007544,D020176,Tyrosinemias,ingredient_may_treat,matched
 nalidixic acid,7240,D004927,Escherichia coli Infections,may_treat,matched
 nalidixic acid,7240,D007710,Klebsiella Infections,may_treat,matched
 nalidixic acid,7240,D011512,Proteus Infections,may_treat,matched
@@ -456,7 +479,12 @@ omeprazole,7646,D016481,Helicobacter Infections,may_treat,matched
 ondansetron,26225,D000437,Alcoholism,may_treat,matched
 ondansetron,26225,D020250,Postoperative Nausea and Vomiting,may_prevent,matched
 oxcarbazepine,32624,D004828,"Epilepsies, Partial",may_treat,matched
-oxymetazoline and tetracaine,,,,,no_match
+oxymetazoline and tetracaine,1809049,D003139,Common Cold,ingredient_may_treat,matched
+oxymetazoline and tetracaine,1809049,D003231,Conjunctivitis,ingredient_may_treat,matched
+oxymetazoline and tetracaine,1809049,D010146,Pain,ingredient_may_prevent,matched
+oxymetazoline and tetracaine,1809049,D010146,Pain,ingredient_may_treat,matched
+oxymetazoline and tetracaine,1809049,D012220,Rhinitis,ingredient_may_treat,matched
+oxymetazoline and tetracaine,1809049,D012852,Sinusitis,ingredient_may_treat,matched
 pantoprazole,40790,D004941,Esophagitis,may_treat,matched
 pantoprazole,40790,D005764,Gastroesophageal Reflux,may_treat,matched
 pantoprazole,40790,D006356,Heartburn,may_treat,matched
@@ -596,7 +624,19 @@ rabeprazole,114979,D016481,Helicobacter Infections,may_treat,matched
 raltegravir,719872,D015658,HIV Infections,may_treat,matched
 rasburicase,283821,D015275,Tumor Lysis Syndrome,may_treat,matched
 rasburicase,283821,D033461,Hyperuricemia,may_treat,matched
-relugolix / estradiol / norethindrone acetate,,,,,no_match
+relugolix / estradiol / norethindrone acetate,2556806,D000152,Acne Vulgaris,ingredient_may_treat,matched
+relugolix / estradiol / norethindrone acetate,2556806,D001943,Breast Neoplasms,ingredient_may_treat,matched
+relugolix / estradiol / norethindrone acetate,2556806,D004714,Endometrial Hyperplasia,ingredient_may_treat,matched
+relugolix / estradiol / norethindrone acetate,2556806,D004715,Endometriosis,ingredient_may_treat,matched
+relugolix / estradiol / norethindrone acetate,2556806,D007006,Hypogonadism,ingredient_may_treat,matched
+relugolix / estradiol / norethindrone acetate,2556806,D008594,"Menopause, Premature",ingredient_may_treat,matched
+relugolix / estradiol / norethindrone acetate,2556806,D008595,Menorrhagia,ingredient_may_treat,matched
+relugolix / estradiol / norethindrone acetate,2556806,D010024,Osteoporosis,ingredient_may_prevent,matched
+relugolix / estradiol / norethindrone acetate,2556806,D011247,Pregnancy,ingredient_may_prevent,matched
+relugolix / estradiol / norethindrone acetate,2556806,D011471,Prostatic Neoplasms,ingredient_may_treat,matched
+relugolix / estradiol / norethindrone acetate,2556806,D015663,"Osteoporosis, Postmenopausal",ingredient_may_prevent,matched
+relugolix / estradiol / norethindrone acetate,2556806,D016649,Primary Ovarian Insufficiency,ingredient_may_treat,matched
+relugolix / estradiol / norethindrone acetate,2556806,D019584,Hot Flashes,ingredient_may_treat,matched
 ribavirin,9344,D000258,"Adenovirus Infections, Human",may_treat,matched
 ribavirin,9344,D014901,West Nile Fever,may_treat,matched
 ribavirin,9344,D018357,Respiratory Syncytial Virus Infections,may_treat,matched
