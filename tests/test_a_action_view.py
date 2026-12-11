@@ -92,6 +92,6 @@ class ActionViewTests(unittest.TestCase):
                         main.browse_reviews(report, index)
                     screen = output.getvalue()
                     self.assertIn("확인된 한글 주성분 (a)", screen)
-                    self.assertIn("예제정  ·  001", screen)
+                    self.assertIn("예제정 · 규격 미확인 · 001", screen)
                     reason = "이 품목에는 보험코드가 없음" if extended else "조회 자료에서 연결 가능한 국내 제품코드를 찾지 못함"
                     self.assertIn("국내 제품 연결 미확정 · " + reason, screen)

@@ -321,11 +321,7 @@ def product_summary(rows):
         return "국내 제품 연결 미확정 · " + reason, []
     unique = {row["product_code"]: row for row in rows}
     products = sorted(unique.values(), key=lambda r: (r["product_name_ko"], r["product_code"]))
-    ingredients = sorted({r["ingredient_ko"] for r in products if r["ingredient_ko"]})
-    summary = f"국내 제품 {len(products)}개"
-    if ingredients:
-        summary += " · " + ", ".join(ingredients)
-    return summary, products
+    return f"확인된 국내 제품 규격 {len(products)}개", products
 
 
 def drug_label(name, products):
@@ -371,8 +367,8 @@ def korean_source_lines(source, entry):
     return lines
 
 
-def show_drug(report, index, key, summary, products):
-    print(f"    국내 제품 {len(products)}개" if products else "    " + summary)
+def show_drug(report, index, key, summary):
+    print("    " + summary)
     print("\n  내 유전자 결과")
     for call in index.calls_by_drug[key]:
         print("    " + call)
@@ -389,8 +385,14 @@ DETAIL_OPTIONS = ["영문 원문·문헌 보기", "국내 제품 보기"]
 def show_drug_detail(report, index, key, label, mode):
     if mode == 1:
         summary, products = product_summary(index.products.get(key))
-        lines = [f"{r['product_name_ko']}  ·  {r['product_code']}  ·  {r['ingredient_ko'] or UNKNOWN}"
-                 for r in products]
+        lines = ["품목명 · 규격 · 보험코드 · 성분명"] if products else []
+        for row in products:
+            name = row["product_name_ko"]
+            base, separator, suffix = name.rpartition("_(")
+            specification = "규격 미확인"
+            if separator and suffix.endswith(")"):
+                name, specification = base, suffix[:-1]
+            lines.append(f"{name} · {specification} · {row['product_code']} · {row['ingredient_ko'] or UNKNOWN}")
         title = f"{label} · {summary}"
     else:
         title = f"{label} · 영문 원문·문헌"
@@ -418,7 +420,7 @@ def browse_group(report, index, identifier, translations):
         labels.append(label)
         print("\n" + "─" * 48)
         print(f"[{n}] {label}  ·  {relations}")
-        show_drug(report, index, key, summary, products)
+        show_drug(report, index, key, summary)
 
     while True:
         mode = menu.choose("상세 보기", DETAIL_OPTIONS, "질환 선택")
@@ -503,7 +505,7 @@ def browse_review_drug(report, index, key):
     summary, products = product_summary(index.products.get(key))
     label = drug_label(index.names[key], products)
     print("\n" + label)
-    show_drug(report, index, key, summary, products)
+    show_drug(report, index, key, summary)
     while True:
         mode = menu.choose("상세 보기", DETAIL_OPTIONS, "약물 목록")
         if mode is None:

@@ -16,6 +16,7 @@
 import csv
 import json
 import os
+import re
 import sqlite3
 import sys
 import tempfile
@@ -171,12 +172,17 @@ def same_composition(pharmcat_name, ingredient_text):
     return True
 
 
-def first_edi_code(edi_text):
-    """보험코드가 '644902212,644902220' 처럼 여러 개면 첫 번째만 쓴다."""
-    text = (edi_text or "").strip()
-    if not text:
-        return ""
-    return text.split(",")[0].strip()
+def edi_codes(edi_text):
+    """품목의 보험코드를 순서대로 뽑고 중복을 제거한다."""
+    return list(dict.fromkeys(filter(None, re.split(r"[,;\s]+", edi_text or ""))))
+
+
+def product_name_with_specification(name, hira_product):
+    """심평원 품목명 끝의 규격을 식약처 품목명에 붙인다."""
+    _, separator, specification = (hira_product.get("itmNm") or "").strip().rpartition("_(")
+    if separator and specification.endswith(")") and specification[:-1].strip():
+        return f"{name}_({specification[:-1].strip()})"
+    return name
 
 
 def clean_ingredient_ko(main_ingredient):
@@ -289,7 +295,7 @@ def build_rows(drug_key, pharmcat_name, products, ingredient_ko):
     - 쓸 제품이 없으면 상태 한 줄만 남긴다
     """
     rows = []
-    codes = []
+    seen_codes = set()
     wrong_composition = 0
     no_insurance_code = 0
     inactive = 0
@@ -305,21 +311,22 @@ def build_rows(drug_key, pharmcat_name, products, ingredient_ko):
         if approval == "unknown":
             unknown += 1
             continue
-        code = first_edi_code(product.get("EDI_CODE"))
-        if not code:
+        codes = edi_codes(product.get("EDI_CODE"))
+        if not codes:
             # 수출용 품목처럼 보험코드가 없으면 심평원 제품코드를 붙일 수 없다
             no_insurance_code += 1
             continue
-        if code in codes:
-            continue
-        codes.append(code)
-        rows.append({
-            "drug_key": drug_key,
-            "product_code": code,
-            "ingredient_ko": ingredient_ko,
-            "product_name_ko": (product.get("ITEM_NAME") or "").strip(),
-            "status": "matched",
-        })
+        for code in codes:
+            if code in seen_codes:
+                continue
+            seen_codes.add(code)
+            rows.append({
+                "drug_key": drug_key,
+                "product_code": code,
+                "ingredient_ko": ingredient_ko,
+                "product_name_ko": (product.get("ITEM_NAME") or "").strip(),
+                "status": "matched",
+            })
     if rows:
         return rows
     if unknown:
@@ -354,16 +361,19 @@ def map_one_drug(drug_key, pharmcat_name, mfds_key, hira_key, *, cached=None):
     item_ids = {}
     for product in products:
         if approval_state(product) == "active" and same_composition(pharmcat_name, product.get("ITEM_INGR_NAME")):
-            item_ids.setdefault(first_edi_code(product.get("EDI_CODE")), product.get("ITEM_SEQ"))
+            for code in edi_codes(product.get("EDI_CODE")):
+                item_ids.setdefault(code, product.get("ITEM_SEQ"))
     confirmed = []
     for row in rows:
         code = row["product_code"]
-        if not query(find_hira_product, code, hira_key):
+        hira_product = query(find_hira_product, code, hira_key)
+        if not hira_product:
             print(f"   {drug_key}: 심평원 제품 조회 0건 ({code})", flush=True)
             continue
         item_seq = item_ids[code]
         if item_seq:
             row["ingredient_ko"] = query(find_ingredient_ko, item_seq, mfds_key)
+        row["product_name_ko"] = product_name_with_specification(row["product_name_ko"], hira_product)
         confirmed.append(row)
     return confirmed or [{"drug_key": drug_key, "product_code": "", "ingredient_ko": "",
                           "product_name_ko": "", "status": "ambiguous",
@@ -488,7 +498,7 @@ def build_products_csv(catalog, out_dir, mfds_key, hira_key, limit=0):
                     detail = cached(find_product_detail, "202301485", mfds_key)
                     code = reviewed["product_code"]
                     if (approval_state(detail) == "active"
-                            and first_edi_code(detail.get("EDI_CODE")) == code
+                            and code in edi_codes(detail.get("EDI_CODE"))
                             and cached(find_hira_product, code, hira_key)):
                         mapped = [reviewed]
             rows.extend(mapped)

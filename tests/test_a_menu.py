@@ -65,7 +65,7 @@ class MenuTests(unittest.TestCase):
         with patch("builtins.input", side_effect=["1", "1", "0", "2", "1", "0", "0"]), redirect_stdout(output):
             main.browse_group(Report("3.4.0", "test", {}, drugs), index, "D1", {})
         comparison, details = output.getvalue().split("상세 보기", 1)
-        for label in ("Drug A", "Drug B", "국내 제품 1개", "국내 제품 연결 미확정", "Compare me"):
+        for label in ("Drug A", "Drug B", "확인된 국내 제품 규격 1개", "국내 제품 연결 미확정", "Compare me"):
             self.assertIn(label, comparison)
         for label in ("시험제품", "https://example.org/paper"):
             self.assertNotIn(label, comparison)
