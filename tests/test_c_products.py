@@ -40,10 +40,10 @@ class TestName(unittest.TestCase):
             hira_mapping.clean_ingredient_ko("주석산에피네프린|[M098432]아티카인염산염"),
             "주석산에피네프린 + 아티카인염산염")
 
-    def test_first_edi_code(self):
-        """보험코드가 여러 개면 첫 번째만 쓴다."""
-        self.assertEqual(hira_mapping.first_edi_code("644902212,644902220"), "644902212")
-        self.assertEqual(hira_mapping.first_edi_code(""), "")
+    def test_edi_codes(self):
+        self.assertEqual(hira_mapping.edi_codes("644902212, 644902220;644902212"),
+                         ["644902212", "644902220"])
+        self.assertEqual(hira_mapping.edi_codes(""), [])
 
 
 class TestComposition(unittest.TestCase):
@@ -69,6 +69,29 @@ class TestComposition(unittest.TestCase):
 
 
 class TestRows(unittest.TestCase):
+    def test_checks_each_code_of_one_product(self):
+        candidate = product("중외5-에프유주", "Fluorouracil", "001,002,003")
+        prices = {
+            "001": {"itmNm": "중외5-에프유주_(0.25g/5mL)"},
+            "002": {"itmNm": "중외5-에프유주_(0.5g/10mL)"},
+            "003": {},
+        }
+        checked = []
+
+        def query(fetch, value, key):
+            if fetch is hira_mapping.find_products:
+                return [candidate]
+            if fetch is hira_mapping.find_ingredient_ko:
+                return "플루오로우라실"
+            self.assertIs(fetch, hira_mapping.find_hira_product)
+            checked.append(value)
+            return prices[value]
+
+        rows = hira_mapping.map_one_drug("fluorouracil", "fluorouracil", "", "", cached=query)
+        self.assertEqual(checked, ["001", "002", "003"])
+        self.assertEqual([(row["product_code"], row["product_name_ko"]) for row in rows],
+                         [("001", "중외5-에프유주_(0.25g/5mL)"), ("002", "중외5-에프유주_(0.5g/10mL)")])
+
     def test_excludes_ended_approvals_before_deduplication(self):
         withdrawn = product("취하제품", "Clopidogrel", "001")
         withdrawn.update(CANCEL_NAME="취하", CANCEL_DATE="20260629")

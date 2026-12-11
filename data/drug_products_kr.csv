@@ -519,6 +519,7 @@ carvedilol,643308530,카르베딜롤,딜라트렌에스알정8밀리그램(카�
 carvedilol,643308540,카르베딜롤,딜라트렌에스알정16밀리그램(카르베딜롤),matched,
 carvedilol,643309010,카르베딜롤,딜라트렌에스알정64밀리그램(카르베딜롤),matched,
 carvedilol,643309020,카르베딜롤,딜라트렌에스알정32밀리그램(카르베딜롤),matched,
+carvedilol,694004700,카르베딜롤,카베디아정12.5밀리그램(카르베딜롤)_(12.5mg/1정),matched,
 celecoxib,073400280,세레콕시브,쎄레브렉스캡슐200밀리그램(세레콕시브),matched,
 celecoxib,073400290,세레콕시브,쎄레브렉스캡슐100밀리그램(세레콕시브),matched,
 celecoxib,643505650,세레콕시브,콕시브캡슐200밀리그램(세레콕시브),matched,
@@ -1494,7 +1495,9 @@ flecainide,644101040,플레카이니드아세트산염,탬보코정(플레카이
 flibanserin,,,,no_match,현재 자료에서 성분 일치 후보 없음
 flucloxacillin,,,,no_match,현재 자료에서 성분 일치 후보 없음
 flucytosine,,,,no_match,현재 자료에서 성분 일치 후보 없음
-fluorouracil,644902301,플루오로우라실,중외5-에프유주(플루오로우라실),matched,
+fluorouracil,644902301,플루오로우라실,중외5-에프유주(플루오로우라실)_(0.25g/5mL),matched,
+fluorouracil,644902311,플루오로우라실,중외5-에프유주(플루오로우라실)_(0.5g/10mL),matched,
+fluorouracil,644902321,플루오로우라실,중외5-에프유주(플루오로우라실)_(1g/20mL),matched,
 fluoxetine,651902360,플루옥세틴염산염,푸록틴캡슐20밀리그램(플루옥세틴염산염),matched,
 fluoxetine,657200990,플루옥세틴염산염,폭세틴캡슐20밀리그램(플루옥세틴염산염),matched,
 fluoxetine,648100580,플루옥세틴염산염,루세틴캡슐(플루옥세틴염산염),matched,
@@ -1738,8 +1741,8 @@ hydroxychloroquine,620500270,히드록시클로로퀸황산염,옥시크로린�
 hydroxychloroquine,620500160,히드록시클로로퀸황산염,옥시크로린정300밀리그램(히드록시클로로퀸황산염),matched,
 ibuprofen,643900470,이부프로펜,부루펜정200밀리그램(이부프로펜),matched,
 ibuprofen,643900480,이부프로펜,부루펜정400밀리그램(이부프로펜),matched,
-ibuprofen,643900911,이부프로펜,어린이부루펜시럽(이부프로펜),matched,
-ibuprofen,642902031,이부프로펜,캐롤시럽(이부프로펜),matched,
+ibuprofen,643900911,이부프로펜,어린이부루펜시럽(이부프로펜)_(1.8g/90mL),matched,
+ibuprofen,642902031,이부프로펜,캐롤시럽(이부프로펜)_(1.8g/90mL),matched,
 ibuprofen,654303510,이부프로펜,오스틴이부프로펜정400밀리그램,matched,
 ibuprofen,670700060,이부프로펜,나르펜정400밀리그램(이부프로펜)(수출명:PANALTab.),matched,
 ibuprofen,644801570,이부프로펜,이부펜정400mg(이부프로펜),matched,
@@ -1759,6 +1762,9 @@ ibuprofen,641602130,이부프로펜,이지엔6애니연질캡슐(이부프로펜
 ibuprofen,645701041,이부프로펜,이브듀오시럽(이부프로펜),matched,
 ibuprofen,659700881,이부프로펜,페데아주(이부프로펜),matched,
 ibuprofen,649808100,이부프로펜,이부콜벤정200밀리그램(이부프로펜),matched,
+ibuprofen,643900912,이부프로펜,어린이부루펜시럽(이부프로펜)_(20g/1000mL),matched,
+ibuprofen,643900913,이부프로펜,어린이부루펜시럽(이부프로펜)_(1.6g/80mL),matched,
+ibuprofen,642902032,이부프로펜,캐롤시럽(이부프로펜)_(10g/500mL),matched,
 iloperidone,,,,no_match,현재 자료에서 성분 일치 후보 없음
 imipramine,657201050,이미프라민염산염,환인이미프라민염산염정25밀리그램,matched,
 imipramine,651900750,이미프라민염산염,명인이미프라민염산염정,matched,
@@ -3263,7 +3269,7 @@ tobramycin,643901012,토브라마이신,오큐라신안연고(토브라마이신
 tobramycin,653603021,토브라마이신,토브렉스0.3%점안액(토브라마이신),matched,
 tobramycin,647801091,토브라마이신,삼진토브라마이신주사80밀리그램(토브라마이신),matched,
 tobramycin,658600902,토브라마이신,옵티마이점안액(토브라마이신),matched,
-tobramycin,649602351,토브라마이신,토베란점안액(토브라마이신),matched,
+tobramycin,649602351,토브라마이신,토베란점안액(토브라마이신)_(15mg/5mL),matched,
 tobramycin,684500891,토브라마이신,비토브라점안액(토브라마이신)(수출명:비토라레점안액),matched,
 tobramycin,080900081,토브라마이신,토비안점안액(토브라마이신),matched,
 tobramycin,643502891,토브라마이신,토라미신점안액0.3%(토브라마이신),matched,
@@ -3281,6 +3287,7 @@ tobramycin,683101271,토브라마이신,휴토마이신점안액(토브라마이
 tobramycin,657806801,토브라마이신,토라원점안액(토브라마이신),matched,
 tobramycin,690301092,토브라마이신,라이트토브라점안액(토브라마이신),matched,
 tobramycin,670608451,토브라마이신,휴토신점안액(토브라마이신),matched,
+tobramycin,649602352,토브라마이신,토베란점안액(토브라마이신)_(18mg/6mL),matched,
 tolazamide,,,,no_match,현재 자료에서 성분 일치 후보 없음
 tolbutamide,,,,no_match,현재 자료에서 성분 일치 후보 없음
 tolterodine,073400080,톨터로딘-L-타르타르산염,디트루시톨SR캡슐4밀리그람(톨터로딘-L-타르타르산염),matched,
