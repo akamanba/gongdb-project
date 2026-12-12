@@ -14,6 +14,15 @@ from pharmcat_reader import Report
 
 
 class MenuTests(unittest.TestCase):
+    def test_product_count_distinguishes_confirmed_specifications(self):
+        rows = [
+            {"product_code": "001", "status": "matched", "product_name_ko": "제품A_(5mL)"},
+            {"product_code": "002", "status": "matched", "product_name_ko": "제품B"},
+        ]
+        summary, products = main.product_summary([*rows, rows[0]])
+        self.assertEqual(summary, "연결된 국내 제품 2건 · 규격 확인 1건")
+        self.assertEqual(len(products), 2)
+
     def test_bilingual_labels_cover_the_shipped_catalog(self):
         path = Path(__file__).resolve().parents[1] / "data" / "drug_catalog.csv"
         with path.open(encoding="utf-8-sig", newline="") as handle:
@@ -90,7 +99,7 @@ class MenuTests(unittest.TestCase):
         with patch("builtins.input", side_effect=["1", "1", "0", "2", "1", "0", "0"]), redirect_stdout(output):
             main.browse_group(Report("3.4.0", "test", {}, drugs), index, "D1", {})
         comparison, details = output.getvalue().split("상세 보기", 1)
-        for label in ("Drug A", "Drug B", "확인된 국내 제품 규격 1개", "국내 제품 연결 미확정", "Compare me"):
+        for label in ("Drug A", "Drug B", "연결된 국내 제품 1건 · 규격 확인 0건", "국내 제품 연결 미확정", "Compare me"):
             self.assertIn(label, comparison)
         for label in ("시험제품", "https://example.org/paper"):
             self.assertNotIn(label, comparison)

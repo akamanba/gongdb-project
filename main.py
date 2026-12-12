@@ -313,6 +313,13 @@ def render_report(report: Report, data_dir: Path, disease: str | None = None) ->
     return "\n".join(lines)
 
 
+def split_product_specification(name):
+    base, separator, suffix = name.rpartition("_(")
+    if separator and suffix.endswith(")") and suffix[:-1].strip():
+        return base, suffix[:-1].strip()
+    return name, ""
+
+
 def product_summary(rows):
     if not rows:
         return "국내 제품 연결 미확정 · 매핑 표에 이 약물 행이 없음", []
@@ -326,7 +333,8 @@ def product_summary(rows):
         return "국내 제품 연결 미확정 · " + reason, []
     unique = {row["product_code"]: row for row in rows}
     products = sorted(unique.values(), key=lambda r: (r["product_name_ko"], r["product_code"]))
-    return f"확인된 국내 제품 규격 {len(products)}개", products
+    verified = sum(bool(split_product_specification(row["product_name_ko"])[1]) for row in products)
+    return f"연결된 국내 제품 {len(products)}건 · 규격 확인 {verified}건", products
 
 
 def drug_label(key, name, products=()):
@@ -395,11 +403,8 @@ def show_drug_detail(report, index, key, label, mode):
         summary, products = product_summary(index.products.get(key))
         lines = ["품목명 · 규격 · 보험코드 · 성분명"] if products else []
         for row in products:
-            name = row["product_name_ko"]
-            base, separator, suffix = name.rpartition("_(")
-            specification = "규격 미확인"
-            if separator and suffix.endswith(")"):
-                name, specification = base, suffix[:-1]
+            name, specification = split_product_specification(row["product_name_ko"])
+            specification = specification or "규격 미확인"
             lines.append(f"{name} · {specification} · {row['product_code']} · {row['ingredient_ko'] or UNKNOWN}")
         title = f"{label} · {summary}"
     else:
