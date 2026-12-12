@@ -44,6 +44,7 @@ UNKNOWN_APPROVAL = "성분 일치 품목의 식약처 허가 상태 미확인"
 PAGE_SIZE = 100          # 한 번에 받을 품목 수 (이 API 는 최대 500)
 TIMEOUT = 30
 TRIES = 3
+BUSY_TRIES = 6           # 심평원이 바쁘다고 답할 때(코드 99) 다시 묻는 횟수
 SALT_NAMES = frozenset({
     "acetate", "besylate", "bisulfate", "bromide", "chloride", "dihydrochloride",
     "fumarate", "hydrobromide", "hydrochloride", "maleate", "mesylate",
@@ -87,11 +88,22 @@ def read_json_items(url, params):
 
 
 def read_xml_items(url, params):
-    """심평원 응답(XML)에서 항목 목록을 꺼낸다."""
-    root = ET.fromstring(call_api(url, params))
-    code = root.findtext("./header/resultCode")
-    if code not in ("00", "0"):
-        raise ValueError("심평원 API 응답 오류")
+    """심평원 응답(XML)에서 항목 목록을 꺼낸다.
+
+    심평원은 서버가 바쁘면 resultCode 를 99 로 돌려준다(접속 자리 부족).
+    이때 HTTP 는 200 이라서 call_api 의 재시도가 걸리지 않는다.
+    같은 요청이 조금 뒤에는 성공하므로, 잠깐 쉬고 다시 묻는다.
+    """
+    for number in range(BUSY_TRIES):
+        root = ET.fromstring(call_api(url, params))
+        code = root.findtext("./header/resultCode")
+        if code in ("00", "0"):
+            break
+        if code != "99":
+            raise ValueError("심평원 API 응답 오류 (코드 " + str(code) + ")")
+        if number == BUSY_TRIES - 1:
+            raise ValueError("심평원 서버가 계속 바쁩니다 (코드 99)")
+        time.sleep(2 + number)
     items = []
     for item in root.findall("./body/items/item"):
         one = {}
