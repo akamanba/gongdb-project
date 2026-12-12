@@ -301,14 +301,14 @@ def render_report(report: Report, data_dir: Path, disease: str | None = None) ->
         lines.append(f"\n{group.name} ({identifier})")
         for key, values in sorted(group.drugs.items()):
             relations = ", ".join(label for rel, label in RELATIONS.items() if rel in values)
-            lines.append(f"  {names[key]} [{relations}]")
+            lines.append(f"  {drug_label(key, names[key])} [{relations}]")
             lines.extend(blocks[key])
     if not found:
         lines.append("  해당하는 질환 연결이 없습니다.")
     if unmapped and disease is None:
         lines.append("\n질환 미매핑")
         for key, reason in sorted(unmapped.items()):
-            lines.append(f"  {names[key]} · {reason}")
+            lines.append(f"  {drug_label(key, names[key])} · {reason}")
             lines.extend(blocks[key])
     return "\n".join(lines)
 
@@ -329,7 +329,10 @@ def product_summary(rows):
     return f"확인된 국내 제품 규격 {len(products)}개", products
 
 
-def drug_label(name, products):
+def drug_label(key, name, products=()):
+    translated = ko.drug_names().get(key)
+    if translated:
+        return f"{translated} ({key})"
     ingredients = sorted({p["ingredient_ko"] for p in products if p["ingredient_ko"]})
     return f"{', '.join(ingredients)} ({name})" if ingredients else name
 
@@ -421,7 +424,7 @@ def browse_group(report, index, identifier, translations):
     for n, key in enumerate(keys, 1):
         relations = ", ".join(label for rel, label in RELATIONS.items() if rel in group.drugs[key])
         summary, products = product_summary(index.products.get(key))
-        label = drug_label(index.names[key], products)
+        label = drug_label(key, index.names[key], products)
         labels.append(label)
         print("\n" + "─" * 48)
         print(f"[{n}] {label}  ·  {relations}")
@@ -508,7 +511,7 @@ def review_drugs(report):
 
 def browse_review_drug(report, index, key):
     summary, products = product_summary(index.products.get(key))
-    label = drug_label(index.names[key], products)
+    label = drug_label(key, index.names[key], products)
     print("\n" + label)
     show_drug(report, index, key, summary)
     while True:
@@ -522,7 +525,7 @@ def browse_reviews(report, index):
     reviews = review_drugs(report)
     keys = sorted(key for key, row in reviews.items() if row.actions)
     pending = sorted(key for key, row in reviews.items() if row.pending and not row.actions)
-    names = {key: drug_label(index.names[key], product_summary(index.products.get(key))[1])
+    names = {key: drug_label(key, index.names[key], product_summary(index.products.get(key))[1])
              for key in keys + pending}
     labels = []
     for key in keys:
@@ -563,7 +566,7 @@ def browse_gene_drugs(report, index, symbol):
                         linked = True
                         classify_annotation(review, annotation, ko.SOURCES.get(source, source), records)
         if linked:
-            label = drug_label(index.names[key], product_summary(index.products.get(key))[1])
+            label = drug_label(key, index.names[key], product_summary(index.products.get(key))[1])
             entries.append((not bool(review.actions), key, label + (" · 주의·조정" if review.actions else "")))
     entries.sort()
     if not entries:

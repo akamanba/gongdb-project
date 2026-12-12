@@ -8,11 +8,36 @@ import unittest
 from unittest.mock import patch
 
 import main
+import report_ko as ko
 import report_menu as menu
 from pharmcat_reader import Report
 
 
 class MenuTests(unittest.TestCase):
+    def test_bilingual_labels_cover_the_shipped_catalog(self):
+        path = Path(__file__).resolve().parents[1] / "data" / "drug_catalog.csv"
+        with path.open(encoding="utf-8-sig", newline="") as handle:
+            keys = {row["drug_key"] for row in csv.DictReader(handle)}
+        names = ko.drug_names()
+        self.assertEqual(keys, names.keys())
+        for key, label in names.items():
+            self.assertRegex(label, r"[가-힣]")
+            self.assertEqual(main.drug_label(key, key), f"{label} ({key})")
+
+    def test_bilingual_drug_label_is_shared_by_menu_and_details(self):
+        entry = {"name": "brexpiprazole"}
+        drugs = {"brexpiprazole": {"CPIC": entry}, "quetiapine": {"DPWG": {"name": "quetiapine"}}}
+        group = main.Disease("Schizophrenia", {key: {"may_treat"} for key in drugs})
+        index = main.ReportIndex({"D1": group}, {}, {},
+                                 {key: key for key in drugs}, {}, {key: [] for key in drugs})
+        output = StringIO()
+        with patch("builtins.input", side_effect=["2", "1", "0", "0"]), redirect_stdout(output):
+            main.browse_group(Report("3.4.0", "test", {}, drugs), index, "D1", {})
+        screen = output.getvalue()
+        self.assertIn("1. 브렉스피프라졸 (brexpiprazole)", screen)
+        self.assertIn("브렉스피프라졸 (brexpiprazole) · 국내 제품 연결 미확정", screen)
+        self.assertIn("2. 쿠에티아핀푸마르산염 (quetiapine)", screen)
+
     def test_korean_dictionary_covers_the_shipped_disease_table(self):
         path = Path(__file__).resolve().parents[1] / "data" / "drug_diseases.csv"
         with path.open(encoding="utf-8", newline="") as handle:

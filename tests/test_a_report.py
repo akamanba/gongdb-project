@@ -118,7 +118,7 @@ class ReportTests(unittest.TestCase):
         self.assertIn("G3 · 원본 유전형 정보 없음", output)
         self.assertIn("권고에 연결된 유전형  G1 *1/*2 · PH1, PH2 + G2 Unknown · No Result", output)
         self.assertIn("권고에 연결된 유전형  G1 *3/*4 · PH3", output)
-        self.assertIn("warfarin · 확인된 성분에 치료·예방 관계 없음", output)
+        self.assertIn("와르파린나트륨 (warfarin) · 확인된 성분에 치료·예방 관계 없음", output)
         self.assertIn("국내 제품 매핑 없음 · 매핑 표에 이 약물 행이 없음", output)
         self.assertIn("[지침·추가 안내 참조]", output)
         self.assertIn("대체약 미상", output)
@@ -129,7 +129,7 @@ class ReportTests(unittest.TestCase):
         self.diseases([("warfarin", "", "", "", "", "error")])
         output = self.render()
         self.assertIn("Drug X · 매핑 표에 이 약물 행이 없음", output)
-        self.assertIn("warfarin · 조회 또는 자료 처리 실패", output)
+        self.assertIn("와르파린나트륨 (warfarin) · 조회 또는 자료 처리 실패", output)
         self.assertIn("국내 제품 매핑 없음 · 후보가 모호함", output)
         (self.folder / "drug_products_kr.csv").unlink()
         with self.assertRaisesRegex(ValueError, "drug_products_kr.csv"):
