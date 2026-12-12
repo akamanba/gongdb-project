@@ -318,7 +318,8 @@ def find_hira_ingredient(general_code, hira_key):
 # 4. 한 약물의 결과 줄 만들기 (여기는 인터넷 없이 시험할 수 있다)
 # ─────────────────────────────────────────────────────────────
 def approval_state(product):
-    if re.search(r"수출용|수출명", product.get("ITEM_NAME") or ""):
+    # 해외 판매명이 적힌 품목도 국내 허가 상태와 보험코드를 확인한다.
+    if "수출용" in (product.get("ITEM_NAME") or ""):
         return "export_only"
     status = (product.get("CANCEL_NAME") or "").strip()
     end_date = (product.get("CANCEL_DATE") or "").strip()
