@@ -76,6 +76,15 @@ class TestComposition(unittest.TestCase):
 
 
 class TestRows(unittest.TestCase):
+    def test_keeps_domestically_approved_product_with_export_alias(self):
+        domestic = product("대웅이부펜시럽(이부프로펜)(수출명:SOTSTOPsyrup)",
+                           "Ibuprofen", "641600851", "199900511")
+        export_only = product("이부프로펜시럽(수출용)(수출명:Example)",
+                              "Ibuprofen", "002", "2")
+        rows = hira_mapping.build_rows("ibuprofen", "ibuprofen", [domestic, export_only], "이부프로펜")
+        self.assertEqual([(row["product_code"], row["status"]) for row in rows],
+                         [("641600851", "matched")])
+
     @patch("hira_mapping.find_ingredient_ko", return_value="염화석사메토늄")
     @patch("hira_mapping.find_hira_product", return_value={"itmNm": "석시콜린주"})
     @patch("hira_mapping.read_json_items")
