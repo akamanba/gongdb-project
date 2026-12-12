@@ -8,6 +8,8 @@
     심평원 약가기준정보          보험코드로 심평원 제품코드와 일반명코드를 확인한다
     심평원 의약품성분약효정보    일반명코드로 심평원이 쓰는 영문 일반명을 확인한다
 
+RxNorm 공개 API에서 성분의 다른 이름을 확인한다.
+
 인증키는 아래 환경변수에서 읽는다.
     MFDS_SERVICE_KEY   식약처
     HIRA_SERVICE_KEY   심평원
@@ -26,6 +28,8 @@ import urllib.request
 import xml.etree.ElementTree as ET
 from contextlib import closing
 
+from rxclass_mapping import request as rxnorm_request
+
 MFDS_LIST = "https://apis.data.go.kr/1471000/DrugPrdtPrmsnInfoService08/getDrugPrdtPrmsnInq08"
 MFDS_DETAIL = "https://apis.data.go.kr/1471000/DrugPrdtPrmsnInfoService08/getDrugPrdtPrmsnDtlInq08"
 HIRA_PRICE = "https://apis.data.go.kr/B551182/dgamtCrtrInfoService1.2/getDgamtList"
@@ -40,6 +44,11 @@ UNKNOWN_APPROVAL = "성분 일치 품목의 식약처 허가 상태 미확인"
 PAGE_SIZE = 100          # 한 번에 받을 품목 수 (이 API 는 최대 500)
 TIMEOUT = 30
 TRIES = 3
+SALT_NAMES = frozenset({
+    "acetate", "besylate", "bisulfate", "bromide", "chloride", "dihydrochloride",
+    "fumarate", "hydrobromide", "hydrochloride", "maleate", "mesylate",
+    "sulfate", "sulphate", "tartrate",
+})
 
 
 # ─────────────────────────────────────────────────────────────
@@ -144,7 +153,37 @@ def product_parts(ingredient_text):
     return parts
 
 
-def same_composition(pharmcat_name, ingredient_text):
+def find_ingredient_names(name, _key):
+    """동일한 RxNorm 성분 개념에서 식약처 조회에 쓸 다른 이름을 얻는다."""
+    group = rxnorm_request("rxcui.json", name=name, search=0).get("idGroup")
+    if not isinstance(group, dict):
+        raise ValueError("RxNorm 성분 조회 응답이 올바르지 않습니다.")
+    codes = set(group.get("rxnormId") or ())
+    if len(codes) != 1:
+        return []
+    code = codes.pop()
+    if not code.isascii() or not code.isdecimal():
+        raise ValueError("RxNorm 성분 ID가 올바르지 않습니다.")
+    props = rxnorm_request(f"rxcui/{code}/properties.json").get("properties")
+    if not isinstance(props, dict) or not props.get("tty"):
+        raise ValueError("RxNorm 성분 속성 응답이 올바르지 않습니다.")
+    if props["tty"] not in {"IN", "PIN"}:
+        return []
+    names = [" ".join((props.get(field) or "").casefold().split()) for field in ("name", "synonym")]
+    return list(dict.fromkeys(value for value in names if value and value != name.casefold()))
+
+
+def matches_alternate(ingredient, alternatives):
+    ingredient = " ".join(ingredient.casefold().split())
+    for alternative in alternatives:
+        if ingredient == alternative:
+            return True
+        if ingredient.startswith(alternative + " ") and ingredient[len(alternative) + 1:] in SALT_NAMES:
+            return True
+    return False
+
+
+def same_composition(pharmcat_name, ingredient_text, alternates=None):
     """PharmCAT 항목과 제품의 성분 구성이 맞는지 본다.
 
     단일 성분 약이면 제품도 성분이 하나여야 하고, 그 성분이 찾던 이름으로 시작해야 한다.
@@ -156,16 +195,19 @@ def same_composition(pharmcat_name, ingredient_text):
         return False
     wanted = catalog_parts(pharmcat_name)
     found = product_parts(ingredient_text)
-    if not found:
+    alternates = alternates or {}
+    if not wanted or not found:
         return False
     if len(wanted) == 1:
         if len(found) != 1:
             return False
-        return found[0].casefold().startswith(search_name(pharmcat_name).casefold())
+        return (found[0].casefold().startswith(search_name(pharmcat_name).casefold())
+                or matches_alternate(found[0], alternates.get(wanted[0], ())))
     for one in wanted:
         matched = False
         for item in found:
-            if item.casefold().startswith(one.split()[0]):
+            if (item.casefold().startswith(one.split()[0])
+                    or matches_alternate(item, alternates.get(one, ()))):
                 matched = True
         if not matched:
             return False
@@ -276,6 +318,8 @@ def find_hira_ingredient(general_code, hira_key):
 # 4. 한 약물의 결과 줄 만들기 (여기는 인터넷 없이 시험할 수 있다)
 # ─────────────────────────────────────────────────────────────
 def approval_state(product):
+    if re.search(r"수출용|수출명", product.get("ITEM_NAME") or ""):
+        return "export_only"
     status = (product.get("CANCEL_NAME") or "").strip()
     end_date = (product.get("CANCEL_DATE") or "").strip()
     if status in INACTIVE_APPROVALS:
@@ -285,7 +329,7 @@ def approval_state(product):
     return "unknown"
 
 
-def build_rows(drug_key, pharmcat_name, products, ingredient_ko):
+def build_rows(drug_key, pharmcat_name, products, ingredient_ko, *, alternates=None):
     """품목 목록을 CSV 한 줄씩으로 바꾼다.
 
     - 성분 구성이 맞지 않는 제품(복합제 등)은 뺀다
@@ -301,10 +345,12 @@ def build_rows(drug_key, pharmcat_name, products, ingredient_ko):
     inactive = 0
     unknown = 0
     for product in products:
-        if not same_composition(pharmcat_name, product.get("ITEM_INGR_NAME")):
+        approval = approval_state(product)
+        if approval == "export_only":
+            continue
+        if not same_composition(pharmcat_name, product.get("ITEM_INGR_NAME"), alternates):
             wrong_composition += 1
             continue
-        approval = approval_state(product)
         if approval == "inactive":
             inactive += 1
             continue
@@ -353,14 +399,32 @@ def map_one_drug(drug_key, pharmcat_name, mfds_key, hira_key, *, cached=None):
     def query(fetch, value, key):
         return cached(fetch, value, key) if cached else fetch(value, key)
 
-    products = query(find_products, pharmcat_name, mfds_key)
-    rows = build_rows(drug_key, pharmcat_name, products, "")
+    parts = catalog_parts(pharmcat_name)
+    alternates = {}
+    for part in parts:
+        name = search_name(part).casefold()
+        if name:
+            alternates[part] = query(find_ingredient_names, name, "")
+    additional_terms = alternates.get(parts[0], ()) if parts else ()
+    search_terms = dict.fromkeys([pharmcat_name, *additional_terms])
+    products = []
+    seen_items = set()
+    for term in search_terms:
+        for product in query(find_products, term, mfds_key):
+            item_seq = product.get("ITEM_SEQ")
+            if item_seq and item_seq in seen_items:
+                continue
+            products.append(product)
+            if item_seq:
+                seen_items.add(item_seq)
+    rows = build_rows(drug_key, pharmcat_name, products, "", alternates=alternates)
     if rows[0]["status"] != "matched":
         return rows
 
     item_ids = {}
     for product in products:
-        if approval_state(product) == "active" and same_composition(pharmcat_name, product.get("ITEM_INGR_NAME")):
+        if approval_state(product) == "active" and same_composition(
+                pharmcat_name, product.get("ITEM_INGR_NAME"), alternates):
             for code in edi_codes(product.get("EDI_CODE")):
                 item_ids.setdefault(code, product.get("ITEM_SEQ"))
     confirmed = []

@@ -4,6 +4,7 @@ import os
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -45,6 +46,12 @@ class TestName(unittest.TestCase):
                          ["644902212", "644902220"])
         self.assertEqual(hira_mapping.edi_codes(""), [])
 
+    @patch("hira_mapping.rxnorm_request")
+    def test_ambiguous_rxnorm_result_supplies_no_alternates(self, request):
+        request.return_value = {"idGroup": {"rxnormId": ["10154", "10155"]}}
+        self.assertEqual(hira_mapping.find_ingredient_names("succinylcholine", ""), [])
+        request.assert_called_once_with("rxcui.json", name="succinylcholine", search=0)
+
 
 class TestComposition(unittest.TestCase):
     def test_single_ingredient(self):
@@ -69,6 +76,27 @@ class TestComposition(unittest.TestCase):
 
 
 class TestRows(unittest.TestCase):
+    @patch("hira_mapping.find_ingredient_ko", return_value="염화석사메토늄")
+    @patch("hira_mapping.find_hira_product", return_value={"itmNm": "석시콜린주"})
+    @patch("hira_mapping.read_json_items")
+    @patch("hira_mapping.rxnorm_request")
+    def test_searches_verified_alternate_and_excludes_export_only(
+            self, request, read_items, find_price, _find_ingredient):
+        request.side_effect = [
+            {"idGroup": {"rxnormId": ["10154"]}},
+            {"properties": {"tty": "IN", "name": "succinylcholine", "synonym": "suxamethonium"}},
+        ]
+        candidate = product("석시콜린주", "Suxamethonium Chloride", "001", "200710930")
+        export = product("석시콜린주(수출용)", "Suxamethonium Chloride", "002", "199304542")
+        unrelated = product("다른제품", "Suxamethonium Analogue", "003", "3")
+        read_items.side_effect = [([], 0), ([candidate, export, unrelated], 3)]
+        rows = hira_mapping.map_one_drug("succinylcholine", "succinylcholine", "", "")
+        self.assertEqual([(row["drug_key"], row["product_code"]) for row in rows],
+                         [("succinylcholine", "001")])
+        self.assertEqual([call.args[1]["item_ingr_name"] for call in read_items.call_args_list],
+                         ["Succinylcholine", "Suxamethonium"])
+        find_price.assert_called_once_with("001", "")
+
     def test_checks_each_code_of_one_product(self):
         candidate = product("중외5-에프유주", "Fluorouracil", "001,002,003")
         prices = {
@@ -79,6 +107,8 @@ class TestRows(unittest.TestCase):
         checked = []
 
         def query(fetch, value, key):
+            if fetch is hira_mapping.find_ingredient_names:
+                return []
             if fetch is hira_mapping.find_products:
                 return [candidate]
             if fetch is hira_mapping.find_ingredient_ko:
