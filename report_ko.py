@@ -60,6 +60,13 @@ def phenotype(value):
 
 
 @lru_cache(maxsize=1)
+def drug_names():
+    path = Path(__file__).resolve().parent / "data" / "drug_names_ko.json"
+    with path.open(encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+@lru_cache(maxsize=1)
 def recommendation_records():
     path = Path(__file__).resolve().parent / "data" / "recommendations_ko.json"
     with path.open(encoding="utf-8") as handle:
