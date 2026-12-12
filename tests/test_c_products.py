@@ -203,5 +203,31 @@ class TestFile(unittest.TestCase):
         self.assertIn("클로피도그렐", text)
 
 
+class TestErrorStatus(unittest.TestCase):
+    @patch("hira_mapping.rxnorm_request", side_effect=OSError("timed out"))
+    def test_query_failure_becomes_error_row(self, _request):
+        """조회가 실패하면 no_match 가 아니라 error 줄 하나를 남긴다."""
+        rows = hira_mapping.map_one_drug_safely("clopidogrel", "clopidogrel", "", "")
+        self.assertEqual([(row["drug_key"], row["status"], row["reason"]) for row in rows],
+                         [("clopidogrel", "error", hira_mapping.API_ERROR)])
+
+    @patch("hira_mapping.rxnorm_request", side_effect=OSError("timed out"))
+    def test_error_keeps_existing_table(self, _request):
+        """조회가 실패해도 지난번에 저장한 표를 빈 표로 덮지 않는다."""
+        folder = tempfile.mkdtemp()
+        catalog = os.path.join(folder, "drug_catalog.csv")
+        with open(catalog, "w", encoding="utf-8", newline="") as file:
+            file.write("drug_key,pharmcat_name\nclopidogrel,clopidogrel\n")
+        target = os.path.join(folder, "drug_products_kr.csv")
+        before = ("drug_key,product_code,ingredient_ko,product_name_ko,status,reason\r\n"
+                  "clopidogrel,001,클로피도그렐황산염,가나정,matched,\r\n")
+        with open(target, "w", encoding="utf-8-sig", newline="") as file:
+            file.write(before)
+
+        self.assertIsNone(hira_mapping.build_products_csv(catalog, folder, "key", "key"))
+        with open(target, encoding="utf-8-sig", newline="") as file:
+            self.assertEqual(file.read(), before)
+
+
 if __name__ == "__main__":
     unittest.main()
