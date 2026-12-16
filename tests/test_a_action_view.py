@@ -60,7 +60,7 @@ class ActionViewTests(unittest.TestCase):
         index = main.ReportIndex({}, {}, {}, {"phenytoin": "phenytoin", "z": "Drug Z"}, {},
                                  {"phenytoin": [], "z": []})
         output = StringIO()
-        # Open a flagged drug, its original and products, then a review-only drug.
+
         choices = ["1", "1", "1", "0", "2", "0", "0", "2", "1", "0", "0", "0", "0"]
         with (patch("main.menu.select_input", side_effect=[Path("example"), None]),
               patch("main.read_report", return_value=report), patch("main.index_report", return_value=index),
