@@ -60,7 +60,7 @@ def band_label(bands, chrom, pos):
 
 
 def protein_label(locations, pos, ref, alts):
-    # Only attach a protein change when the exact genomic substitution is known.
+
     labels = {protein for _, hgvs, protein in locations.get(str(pos), [])
               if protein and any(hgvs == f"g.{pos}{ref}>{alt}" for alt in alts)}
     return ", ".join(sorted(label.replace("splicing defect", "스플라이싱 이상").replace("splice defect", "스플라이싱 이상")
