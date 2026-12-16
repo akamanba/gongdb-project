@@ -18,7 +18,7 @@ from urllib.request import urlopen
 BASE = "https://rxnav.nlm.nih.gov/REST/"
 HEADER = "drug_key,rxcui,disease_id,disease_name,relation,status".split(",")
 
-# RxNorm에서 확인한 성분 ID와 복합제의 구성 성분 ID.
+
 REVIEWED_CONCEPTS = {
     "ascorbic acid (vitamin c), plain": ("1151", "IN", set()),
     "dextromethorphan hydrobromide / bupropion hydrochloride": (
