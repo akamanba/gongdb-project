@@ -149,7 +149,7 @@ def annotation_lines(annotation, source_notes):
         f"강도 {classification} | 대체약 {flag_text(annotation.get('alternateDrugAvailable'))} | "
         f"용량 정보 {flag_text(annotation.get('dosingInformation'))}"
     )
-    # Each genotype is an alternative. The diplotypes within it apply together.
+
     for genotype in objects(annotation, "genotypes"):
         calls = [call_text(call) for call in objects(genotype, "diplotypes")]
         if calls:
@@ -233,7 +233,7 @@ def drug_lines(sources, products, personal_calls):
 @dataclass
 class Disease:
     name: str
-    # Drug keys are unique within a disease, even if both relations apply.
+
     drugs: dict[str, set[str]] = field(default_factory=dict)
 
 
