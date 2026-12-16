@@ -41,7 +41,7 @@ NO_INSURANCE_CODE = "허가 품목 후보 있음 · 보험코드 미확인"
 INACTIVE_APPROVALS = {"취하", "취소", "행정(취소)", "유효기간만료", "폐업"}
 NO_ACTIVE_APPROVAL = "성분 일치 품목의 식약처 허가가 종료됨"
 UNKNOWN_APPROVAL = "성분 일치 품목의 식약처 허가 상태 미확인"
-PAGE_SIZE = 100          # 한 번에 받을 품목 수 (이 API 는 최대 500)
+PAGE_SIZE = 100
 TIMEOUT = 30
 TRIES = 3
 SALT_NAMES = frozenset({
@@ -51,9 +51,9 @@ SALT_NAMES = frozenset({
 })
 
 
-# ─────────────────────────────────────────────────────────────
-# 1. 공통 — API 호출
-# ─────────────────────────────────────────────────────────────
+
+
+
 def call_api(url, params):
     """주소와 조건을 합쳐 호출하고 응답 글자를 돌려준다.
 
@@ -81,7 +81,7 @@ def read_json_items(url, params):
         raise ValueError("식약처 응답에 전체 건수가 없습니다.")
     items = []
     for one in body.get("items") or []:
-        # 응답이 {"item": {...}} 로 한 겹 더 싸여 있는 경우가 있다
+
         items.append(one.get("item", one))
     return items, body.get("totalCount") or 0
 
@@ -105,9 +105,9 @@ def read_xml_items(url, params):
     return items
 
 
-# ─────────────────────────────────────────────────────────────
-# 2. 이름 다루기
-# ─────────────────────────────────────────────────────────────
+
+
+
 def search_name(pharmcat_name):
     """PharmCAT 이름을 식약처 검색어로 바꾼다.
 
@@ -190,7 +190,7 @@ def same_composition(pharmcat_name, ingredient_text, alternates=None):
     복합제면 PharmCAT 이름의 성분이 모두 제품 성분에 들어 있어야 한다.
     어떤 성분이 더 들어가는지 이름에 적혀 있지 않으면(combinations) 연결하지 않는다.
     """
-    # 'combinations' 처럼 어떤 성분이 더 들어가는지 적혀 있지 않으면 연결하지 않는다
+
     if "combination" in pharmcat_name.casefold():
         return False
     wanted = catalog_parts(pharmcat_name)
@@ -246,9 +246,9 @@ def clean_ingredient_ko(main_ingredient):
     return " + ".join(names)
 
 
-# ─────────────────────────────────────────────────────────────
-# 3. 조회
-# ─────────────────────────────────────────────────────────────
+
+
+
 def find_products(pharmcat_name, mfds_key):
     """식약처에서 그 성분이 들어간 국내 품목을 모두 받는다."""
     word = search_name(pharmcat_name)
@@ -314,11 +314,11 @@ def find_hira_ingredient(general_code, hira_key):
     return items[0].get("gnlNm", "")
 
 
-# ─────────────────────────────────────────────────────────────
-# 4. 한 약물의 결과 줄 만들기 (여기는 인터넷 없이 시험할 수 있다)
-# ─────────────────────────────────────────────────────────────
+
+
+
 def approval_state(product):
-    # 해외 판매명이 적힌 품목도 국내 허가 상태와 보험코드를 확인한다.
+
     if "수출용" in (product.get("ITEM_NAME") or ""):
         return "export_only"
     status = (product.get("CANCEL_NAME") or "").strip()
@@ -360,7 +360,7 @@ def build_rows(drug_key, pharmcat_name, products, ingredient_ko, *, alternates=N
             continue
         codes = edi_codes(product.get("EDI_CODE"))
         if not codes:
-            # 수출용 품목처럼 보험코드가 없으면 심평원 제품코드를 붙일 수 없다
+
             no_insurance_code += 1
             continue
         for code in codes:
@@ -386,7 +386,7 @@ def build_rows(drug_key, pharmcat_name, products, ingredient_ko, *, alternates=N
         state = "no_match"
         reason = NO_ACTIVE_APPROVAL
     elif wrong_composition:
-        state = "ambiguous"      # 품목은 있는데 성분 구성이 PharmCAT 항목과 다르다
+        state = "ambiguous"
         reason = ""
     else:
         state = "no_match"
@@ -445,9 +445,9 @@ def map_one_drug(drug_key, pharmcat_name, mfds_key, hira_key, *, cached=None):
                           "reason": "후보 제품코드를 심평원 약가목록에서 확인하지 못함"}]
 
 
-# ─────────────────────────────────────────────────────────────
-# 5. 파일 읽고 쓰기
-# ─────────────────────────────────────────────────────────────
+
+
+
 def read_catalog(path):
     """A 가 만든 약물 목록을 읽는다."""
     drugs = []
@@ -462,7 +462,7 @@ def read_catalog(path):
 
 def write_products(path, rows):
     """결과를 CSV 로 저장한다."""
-    # utf-8-sig 로 저장하면 엑셀에서 더블클릭으로 열어도 한글이 깨지지 않는다
+
     with open(path, "w", newline="", encoding="utf-8-sig") as file:
         writer = csv.DictWriter(file, fieldnames=HEADER)
         writer.writeheader()
@@ -559,7 +559,7 @@ def build_products_csv(catalog, out_dir, mfds_key, hira_key, limit=0):
                 if reviewed["status"] == "no_match":
                     mapped = [reviewed]
                 else:
-                    # The reviewed Trodelvy row has a known MFDS item identifier.
+
                     detail = cached(find_product_detail, "202301485", mfds_key)
                     code = reviewed["product_code"]
                     if (approval_state(detail) == "active"
@@ -592,7 +592,7 @@ def build_products_csv(catalog, out_dir, mfds_key, hira_key, limit=0):
 def main():
     catalog = read_option("--catalog", os.path.join("data", "drug_catalog.csv"))
     out_dir = read_option("--out-dir", "data")
-    limit = read_option("--limit", "")          # 시험할 때 앞의 몇 개만 조회
+    limit = read_option("--limit", "")
 
     mfds_key, hira_key = read_keys()
     if not mfds_key or not hira_key:
