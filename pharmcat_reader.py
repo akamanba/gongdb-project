@@ -25,7 +25,7 @@ CATALOG_URL = (
 )
 CATALOG_COUNT = 197
 CATALOG_HEADER = ("drug_key", "pharmcat_name")
-# Provenance for the tagged snapshot shipped in a fresh checkout, before its first refresh.
+
 SHIPPED_CATALOG_DATE = "2026-12-02"
 SHIPPED_CATALOG_SHA256 = "cdde622362ad093d44072c99ce05df75d3fb9c01261ba082fb3f15a60d3fa4d8"
 
@@ -116,7 +116,7 @@ def previous_fetch_date(path: Path, receipt_path: Path) -> str | None:
             and isinstance(receipt.get("fetched_at"), str) and receipt["fetched_at"]
             and receipt.get("sha256") == hashlib.sha256(contents).hexdigest()):
         return receipt["fetched_at"]
-    # Git on Windows can check out the same CSV with CRLF line endings.
+
     if hashlib.sha256(contents.replace(b"\r\n", b"\n")).hexdigest() == SHIPPED_CATALOG_SHA256:
         return SHIPPED_CATALOG_DATE
     return None
@@ -157,7 +157,7 @@ class Report:
     pharmcat_version: str | None
     data_version: str | None
     genes: dict
-    # Outer key is the shared drug key. Inner keys are the original source labels.
+
     drugs: dict[str, dict[str, dict]]
     genome_build: str | None = None
 
@@ -179,7 +179,7 @@ def read_report(path: Path) -> Report:
         raise ValueError(f"{path.name}: genes와 drugs가 있는 PharmCAT report.json을 입력하세요.")
 
     genes = dict(raw["genes"])
-    # PharmCAT stores calls with no guideline annotation separately (e.g. F2, F5).
+
     for gene in objects(raw, "unannotatedGeneCalls"):
         if not gene.get("geneSymbol"):
             raise ValueError(f"{path.name}: unannotatedGeneCalls 형식을 확인하세요.")
